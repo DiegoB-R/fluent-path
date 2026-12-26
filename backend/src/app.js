@@ -57,7 +57,7 @@ export function createApp() {
 
   app.post('/api/generate/grammar', async (req, res) => {
     if (!claudeEnabled()) return res.status(501).json({ error: 'La IA no está configurada en el servidor.' });
-    const topics = Array.isArray(req.body?.topics) ? req.body.topics.slice(0, 8) : [];
+    const topics = Array.isArray(req.body?.topics) ? req.body.topics.filter((t) => typeof t === 'string' && /^t[1-8]$/.test(t)).slice(0, 8) : [];
     const count = Math.min(Math.max(Number(req.body?.count) || 10, 1), 15);
     if (!topics.length) return badRequest(res, 'Faltan los temas');
     try {

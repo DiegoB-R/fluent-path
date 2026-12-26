@@ -2,11 +2,11 @@ import { router, type Href } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Body, Button, Card, Heading, Note, Pill, Screen, Title, useTheme } from '@/src/components/ui';
-import { TOPICS } from '@/src/data/grammar';
 import { liveStreak, planActivities } from '@/src/lib/activity';
 import { dayKey } from '@/src/lib/dates';
+import { studyAdvice } from '@/src/lib/guide';
 import { useProgress } from '@/src/lib/progress';
-import { accuracy, dueItems, weakestTopics } from '@/src/lib/srs';
+import { dueItems } from '@/src/lib/srs';
 import { SKILLS, type ActivityKind } from '@/src/lib/types';
 
 /** Plan semanal: domingo = 0. Grammar casi diario porque es el punto más débil. */
@@ -43,7 +43,7 @@ export default function Today() {
   const due = dueItems(progress, today).length;
   const acts = planActivities(plan.acts, doneToday, due);
   const noReview = plan.acts.includes('rev') && !acts.includes('rev');
-  const weak = weakestTopics(progress).slice(0, 2);
+  const advice = studyAdvice(progress, today);
   const streak = liveStreak(progress, today);
   const others = (Object.keys(ACTS) as ActivityKind[]).filter((k) => !acts.includes(k));
 
@@ -68,6 +68,24 @@ export default function Today() {
           </Card>
         );
       })}
+
+      {advice.length > 0 && (
+        <Card>
+          <Heading>Tu guía: lo que más te conviene</Heading>
+          {advice.map((a, i) => (
+            <Pressable
+              key={a.title}
+              accessibilityRole="button"
+              onPress={() => router.push(a.href as Href)}
+              style={({ pressed }) => ({ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: c.line, opacity: pressed ? 0.7 : 1 })}>
+              <Body style={{ fontWeight: '700' }}>
+                {i + 1}. {a.title} →
+              </Body>
+              <Note>{a.why}</Note>
+            </Pressable>
+          ))}
+        </Card>
+      )}
 
       <Heading style={{ marginTop: 18 }}>También puedes</Heading>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -101,12 +119,7 @@ export default function Today() {
         )}
         <Button label={baseline ? 'Editar mis niveles' : 'Agregar mis niveles'} ghost onPress={() => router.push('/baseline')} style={{ marginVertical: 8 }} />
         <Note>
-          Meta: B2 en todo (3.5 o más). Temas a reforzar:{' '}
-          {weak.map((t) => {
-            const a = accuracy(progress, t);
-            return `${TOPICS[t]} (${a == null ? 'sin practicar' : Math.round(a * 100) + '%'})`;
-          }).join(' y ')}
-          .
+          Meta: B2 en todo (3.5 o más).
         </Note>
       </Card>
     </Screen>

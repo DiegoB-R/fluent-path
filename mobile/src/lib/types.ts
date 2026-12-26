@@ -65,7 +65,7 @@ export type GradeResult = {
   errors: Correction[];
   tips: string[];
   improved?: string;
-  engine: 'claude' | 'rubric';
+  engine: 'claude' | 'chat' | 'rubric';
   /** No se pudo revisar la gramática: la nota es orientativa y no cuenta para el promedio. */
   provisional?: boolean;
 };

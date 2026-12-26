@@ -111,3 +111,19 @@ test('un respaldo viejo, ajeno o dañado no rompe la app', () => {
   for (const bad of ['', '{}', '[]', 'null', '{"app":"otra","progress":{}}', wrap({ review: null }), wrap({ exams: [{ d: today }] }), wrap({ exam: { i: 9, scores: {} } }), wrap({ generated: [{ id: 'x' }] })])
     assert.throws(() => parseBackup(bad), /respaldo/);
 });
+
+test('recorta las palabras que no cambian y no duplica el mismo error', () => {
+  const text = 'She have a dog. He go school now.';
+  const fix = (original, correction) => toMistakes(text, [{ original, correction, why: '' }])[0];
+  const a = fix('She have a', 'She has a');
+  assert.deepEqual([a.before, a.original, a.after, a.correction], ['She ', 'have', ' a dog.', 'has']);
+  assert.equal(a.id, fix('have', 'has').id);
+  assert.equal(a.id, fix('She have', 'She has').id);
+  // Cuando falta una palabra, siempre queda algo que señalar.
+  for (const [o, c] of [['go school', 'go to school'], ['go school now', 'goes to school now'], ['a dog', 'dog']]) {
+    const m = fix(o, c);
+    assert.ok(m.original && m.correction, o);
+    assert.ok(text.includes(m.before + m.original + m.after), o);
+    assert.ok(text.replace(o, c).includes(m.before + m.correction + m.after), o);
+  }
+});

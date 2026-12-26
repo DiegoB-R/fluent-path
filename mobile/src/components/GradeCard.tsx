@@ -9,7 +9,7 @@ export function GradeCard({ result }: { result: GradeResult }) {
   const c = useTheme();
   return (
     <Card highlight>
-      <Note>Nivel estimado {result.engine === 'rubric' ? '(corrector gratuito)' : '(IA)'}</Note>
+      <Note>Nivel estimado {result.engine === 'rubric' ? '(corrector gratuito)' : result.engine === 'chat' ? '(chat de Claude)' : '(IA)'}</Note>
       <Text style={[styles.big, { color: c.text }]}>
         {result.level.toFixed(1)} · {cefr(result.level)}
       </Text>

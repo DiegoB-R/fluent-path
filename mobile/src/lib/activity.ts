@@ -1,5 +1,5 @@
 import { addDays, dayKey } from '@/src/lib/dates';
-import type { ActivityKind, GradeResult, Progress } from '@/src/lib/types';
+import type { ActivityKind, GradeResult, LevelEntry, Progress } from '@/src/lib/types';
 
 export const EMPTY_PROGRESS: Progress = {
   baseline: null,
@@ -41,6 +41,12 @@ export function liveStreak(p: Progress, today = dayKey()): number {
 export function recordGrade(p: Progress, kind: 'writing' | 'speaking', result: GradeResult, today = dayKey()): Progress {
   const next = result.provisional ? p : { ...p, [kind]: [...p[kind], { d: today, lv: result.level }].slice(-30) };
   return registerActivity(next, kind === 'writing' ? 'w' : 's', today);
+}
+
+/** Cambia una nota ya guardada por una mejor del mismo texto, sin contar otro intento. */
+export function replaceGrade(p: Progress, kind: 'writing' | 'speaking', old: LevelEntry, level: number): Progress {
+  const i = p[kind].findLastIndex((e) => e.d === old.d && e.lv === old.lv);
+  return i < 0 ? p : { ...p, [kind]: p[kind].map((e, j) => (j === i ? { ...e, lv: level } : e)) };
 }
 
 /** Si toca repaso y no hay nada pendiente, lo cambia por la mezcla para que el día se pueda completar. */

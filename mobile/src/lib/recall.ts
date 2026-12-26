@@ -31,12 +31,24 @@ export function pickCards(ids: string[], cards: ReviewCard[], today: string, max
   return [...due, ...fresh, ...rest].slice(0, max);
 }
 
+/** Palabras iguales al inicio y al final de ambos textos ("She have" y "She has" comparten "She "). */
+function sharedEdges(a: string, b: string): [number, number] {
+  const x = a.split(/(?<=\s)/);
+  const y = b.split(/(?<=\s)/);
+  let start = 0;
+  while (start < Math.min(x.length, y.length) - 1 && x[start] === y[start]) start++;
+  let end = 0;
+  while (end < Math.min(x.length, y.length) - start - 1 && x[x.length - 1 - end] === y[y.length - 1 - end]) end++;
+  const size = (words: string[]) => words.join('').length;
+  return [size(x.slice(0, start)), end ? size(x.slice(-end)) : 0];
+}
+
 /** Convierte las correcciones de un texto en ejercicios, con la oración donde estaba cada error. */
 export function toMistakes(text: string, errors: Correction[]): Mistake[] {
   const out: Mistake[] = [];
   for (const e of errors) {
-    const original = e.original.trim();
-    const correction = e.correction.trim();
+    let original = e.original.trim();
+    let correction = e.correction.trim();
     // Sin una corrección concreta, o si solo cambian mayúsculas o puntuación, no hay nada que practicar.
     if (!original || !correction || correction.startsWith('(') || normalize(original) === normalize(correction)) continue;
     const first = text.indexOf(original);
@@ -48,6 +60,16 @@ export function toMistakes(text: string, errors: Correction[]): Mistake[] {
       const end = at + original.length;
       before = text.slice(0, at).split(/[.!?\n]/).pop()!.trimStart();
       after = text.slice(end).match(/^[^.!?\n]*[.!?]?/)![0].trimEnd();
+    }
+    if (at >= 0) {
+      // Deja solo lo que cambia: el ejercicio es más preciso y dos correctores no duplican el mismo error.
+      const [head, tail] = sharedEdges(original, correction);
+      before += original.slice(0, head);
+      after = original.slice(original.length - tail) + after;
+      original = original.slice(0, original.length - tail).slice(head).trimEnd();
+      const gap = correction.slice(0, correction.length - tail).slice(head);
+      if (gap !== gap.trimEnd()) after = ` ${after}`;
+      correction = gap.trimEnd();
     }
     out.push({ id: `m:${normalize(`${before} ${original} ${after}`)}>${normalize(correction)}`, before, original, after, correction, why: e.why });
   }

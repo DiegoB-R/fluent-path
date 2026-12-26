@@ -16,6 +16,8 @@ A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Pl
 - **Grammar with spaced repetition.** 8 iTEP topics, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
 - **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
 - **Reading and Listening.** Generated B2 passages and mini lectures with questions; listening uses the device's text to speech. An offline bank works without the backend.
+- **Study guide.** The home screen ranks the three things worth studying next, based on your own results.
+- **Free grading with the Claude chat.** Copy your answer with grading instructions, paste it into claude.ai and bring the result back. No API key or backend needed.
 - **My mistakes.** Corrections from your own writing and speaking become exercises: fix the exact part you got wrong, with spaced repetition.
 - **Key phrases and dictation.** Type the connectors and structures an essay needs, and write down what you hear with word-by-word feedback.
 - **Mock exam.** All five Academic-Plus sections with their real time limits. It saves after each section, so you can continue later.
@@ -36,7 +38,7 @@ fluent-path/
     └── src/
         ├── app.js              routes, validation, rate limit
         └── providers/
-            ├── claude.js       grading and generation with Claude (Haiku)
+            ├── claude.js       grading and generation with Claude (Haiku, structured outputs)
             └── rubric.js       free grader: LanguageTool + scoring rubric
 ```
 

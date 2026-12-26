@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
+import { ClaudeChat } from '@/src/components/ClaudeChat';
 import { GradeCard } from '@/src/components/GradeCard';
 import { Body, Button, Note, Row, Screen, styles, Title, useTheme } from '@/src/components/ui';
-import { recordGrade } from '@/src/lib/activity';
+import { recordGrade, replaceGrade } from '@/src/lib/activity';
 import { gradeResponse, type GradeKind } from '@/src/lib/api';
-import { formatClock, wordCount } from '@/src/lib/dates';
+import { dayKey, formatClock, wordCount } from '@/src/lib/dates';
 import { useProgress } from '@/src/lib/progress';
 import { addMistakes, toMistakes } from '@/src/lib/recall';
-import type { GradeResult } from '@/src/lib/types';
+import type { GradeResult, LevelEntry } from '@/src/lib/types';
 import { useCountdown } from '@/src/lib/useCountdown';
 
 type Config = {
@@ -41,14 +42,15 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // Solo cuenta la primera nota de cada consigna: volver a calificar tras ver las correcciones inflaría el promedio.
+  // La excepción es pasar del corrector gratuito a Claude con el mismo texto: esa nota es mejor y la reemplaza.
   const [repeat, setRepeat] = useState(false);
-  const counted = useRef(false);
+  const counted = useRef<{ entry: LevelEntry; text: string; rubric: boolean } | null>(null);
   const clock = useCountdown();
   const times = cfg.times[part];
 
   const reset = (p: 0 | 1, keepPrompt = false) => {
     clock.stop();
-    counted.current = false;
+    counted.current = null;
     setRepeat(false);
     setPart(p);
     if (!keepPrompt) setPrompt(pick(cfg.prompts[p], prompt));
@@ -71,6 +73,23 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
     }
   };
 
+  const applyResult = (r: GradeResult) => {
+    setResult(r);
+    setError('');
+    const mistakes = toMistakes(text, r.errors);
+    const prev = counted.current;
+    if (!prev) {
+      const today = dayKey();
+      if (!r.provisional) counted.current = { entry: { d: today, lv: r.level }, text, rubric: r.engine === 'rubric' };
+      setRepeat(false);
+      update((p) => addMistakes(recordGrade(p, cfg.kind, r, today), mistakes));
+    } else if (prev.rubric && r.engine !== 'rubric' && prev.text === text) {
+      counted.current = { entry: { ...prev.entry, lv: r.level }, text, rubric: false };
+      setRepeat(false);
+      update((p) => addMistakes(replaceGrade(p, cfg.kind, prev.entry, r.level), mistakes));
+    } else setRepeat(true);
+  };
+
   const grade = async () => {
     if (!text.trim()) {
       setError('Escribe o dicta tu respuesta primero.');
@@ -81,12 +100,7 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
     setError('');
     try {
       const r = await gradeResponse(cfg.kind, (part + 1) as 1 | 2, prompt, text);
-      setResult(r);
-      setRepeat(counted.current);
-      if (!counted.current) {
-        counted.current = !r.provisional;
-        update((p) => addMistakes(recordGrade(p, cfg.kind, r), toMistakes(text, r.errors)));
-      }
+      applyResult(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo calificar.');
     } finally {
@@ -143,6 +157,16 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
       </Row>
       {busy && <ActivityIndicator style={{ marginTop: 16 }} />}
       {error ? <Body style={{ color: c.red, marginTop: 12 }}>{error}</Body> : null}
+      {text.trim() ? (
+        <ClaudeChat
+          task={{ kind: cfg.kind, part: (part + 1) as 1 | 2, prompt, text }}
+          disabled={busy}
+          onResult={(r) => {
+            clock.stop();
+            applyResult(r);
+          }}
+        />
+      ) : null}
       {result && repeat ? <Note>Solo tu primera nota de esta consigna cuenta para tu promedio. Para sumar otra, usa Otra consigna.</Note> : null}
       {result && <GradeCard result={result} />}
       {result && result.errors.length > 0 ? <Button label="Practicar mis errores" ghost onPress={() => router.push('/recall?deck=err')} style={{ marginTop: 8 }} /> : null}
