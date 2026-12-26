@@ -24,6 +24,9 @@ const COMPLEX = [
   /\b(is|are|was|were|be|been) \w+ed\b/i,
 ];
 
+/** Sin revisar la gramática no hay evidencia para dar B2, así que la nota se queda en B1 como máximo. */
+const UNCHECKED_MAX = 3.4;
+
 const words = (text) => text.toLowerCase().match(/[a-z']+/g) ?? [];
 
 /** Mide el texto sin red: útil para pruebas y para cuando LanguageTool no responde. */
@@ -96,7 +99,8 @@ export async function gradeWithRubric({ kind, part, text }, deps = {}) {
   const matches = (await checkGrammar(text, deps.fetch)) ?? null;
   const errors = (matches ?? []).filter((e) => e.original.trim()).slice(0, 8);
   const errorCount = matches ? matches.length : 0;
-  const level = scoreText({ kind, part, metrics, errorCount });
+  const score = scoreText({ kind, part, metrics, errorCount });
+  const level = matches ? score : Math.min(score, UNCHECKED_MAX);
   const parts = [
     `${metrics.words} palabras`,
     matches ? `${errorCount} posibles errores` : null,
@@ -104,9 +108,10 @@ export async function gradeWithRubric({ kind, part, text }, deps = {}) {
   ].filter(Boolean);
   return {
     level,
-    summary: `Calificación aproximada con el corrector gratuito: ${parts.join(', ')}.${matches ? '' : ' No se pudo revisar la gramática en línea, así que solo se usó la rúbrica.'}`,
+    summary: `Calificación aproximada con el corrector gratuito: ${parts.join(', ')}.${matches ? '' : ' No se pudo revisar la gramática en línea, así que la nota es provisional.'}`,
     errors,
     tips: tipsFor({ kind, part, metrics, errorCount }),
     engine: 'rubric',
+    provisional: !matches,
   };
 }

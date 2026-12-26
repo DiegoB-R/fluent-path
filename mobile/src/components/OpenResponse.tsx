@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
 import { GradeCard } from '@/src/components/GradeCard';
 import { Body, Button, Note, Row, Screen, styles, Title, useTheme } from '@/src/components/ui';
+import { recordGrade } from '@/src/lib/activity';
 import { gradeResponse, type GradeKind } from '@/src/lib/api';
-import { dayKey, formatClock, wordCount } from '@/src/lib/dates';
-import { registerActivity, useProgress } from '@/src/lib/progress';
+import { formatClock, wordCount } from '@/src/lib/dates';
+import { useProgress } from '@/src/lib/progress';
 import type { GradeResult } from '@/src/lib/types';
 import { useCountdown } from '@/src/lib/useCountdown';
 
@@ -37,11 +38,16 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
   const [result, setResult] = useState<GradeResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Solo cuenta la primera nota de cada consigna: volver a calificar tras ver las correcciones inflaría el promedio.
+  const [repeat, setRepeat] = useState(false);
+  const counted = useRef(false);
   const clock = useCountdown();
   const times = cfg.times[part];
 
   const reset = (p: 0 | 1, keepPrompt = false) => {
     clock.stop();
+    counted.current = false;
+    setRepeat(false);
     setPart(p);
     if (!keepPrompt) setPrompt(pick(cfg.prompts[p], prompt));
     setText('');
@@ -74,11 +80,11 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
     try {
       const r = await gradeResponse(cfg.kind, (part + 1) as 1 | 2, prompt, text);
       setResult(r);
-      update((p) => {
-        const key = cfg.kind === 'writing' ? 'writing' : 'speaking';
-        const next = { ...p, [key]: [...p[key], { d: dayKey(), lv: r.level }].slice(-30) };
-        return registerActivity(next, cfg.kind === 'writing' ? 'w' : 's');
-      });
+      setRepeat(counted.current);
+      if (!counted.current) {
+        counted.current = !r.provisional;
+        update((p) => recordGrade(p, cfg.kind, r));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo calificar.');
     } finally {
@@ -97,8 +103,8 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
     <Screen>
       <Title>{cfg.title}</Title>
       <Row style={{ marginTop: 0 }}>
-        <Button label={cfg.partLabels[0]} ghost={part !== 0} onPress={() => reset(0)} />
-        <Button label={cfg.partLabels[1]} ghost={part !== 1} onPress={() => reset(1)} />
+        <Button label={cfg.partLabels[0]} ghost={part !== 0} disabled={busy} onPress={() => reset(0)} />
+        <Button label={cfg.partLabels[1]} ghost={part !== 1} disabled={busy} onPress={() => reset(1)} />
       </Row>
       <Body muted style={{ marginTop: 10 }}>
         {cfg.hints[part]}
@@ -112,12 +118,13 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
       </Text>
       <Note>{phaseText}</Note>
       <Row>
-        <Button label={phase === 'idle' ? 'Empezar' : 'Reiniciar tiempo'} ghost={phase !== 'idle'} onPress={startTimer} />
+        <Button label={phase === 'idle' ? 'Empezar' : 'Reiniciar tiempo'} ghost={phase !== 'idle'} disabled={busy} onPress={startTimer} />
       </Row>
 
       <Note style={{ marginTop: 14 }}>{cfg.inputHint}</Note>
       <TextInput
         multiline
+        editable={!busy}
         value={text}
         onChangeText={setText}
         placeholder={cfg.placeholder}
@@ -130,10 +137,11 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
 
       <Row>
         <Button label={busy ? 'Calificando…' : 'Calificar y corregir'} disabled={busy} onPress={grade} />
-        <Button label="Otra consigna" ghost onPress={() => reset(part)} />
+        <Button label="Otra consigna" ghost disabled={busy} onPress={() => reset(part)} />
       </Row>
       {busy && <ActivityIndicator style={{ marginTop: 16 }} />}
       {error ? <Body style={{ color: c.red, marginTop: 12 }}>{error}</Body> : null}
+      {result && repeat ? <Note>Solo tu primera nota de esta consigna cuenta para tu promedio. Para sumar otra, usa Otra consigna.</Note> : null}
       {result && <GradeCard result={result} />}
     </Screen>
   );

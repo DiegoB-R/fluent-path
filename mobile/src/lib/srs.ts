@@ -29,6 +29,14 @@ export const dueCards = (p: Progress, today: string) => p.review.filter((r) => r
 
 export const allItems = (p: Progress): GrammarItem[] => [...BANK, ...p.generated];
 
+/** Preguntas pendientes de hoy. Omite las tarjetas cuya pregunta generada ya no está guardada. */
+export function dueItems(p: Progress, today: string): GrammarItem[] {
+  const items = allItems(p);
+  return dueCards(p, today)
+    .map((r) => items.find((x) => x.id === r.id))
+    .filter((x): x is GrammarItem => Boolean(x));
+}
+
 /** Temas ordenados del más débil al más fuerte. Los que no se han practicado cuentan como 30%. */
 export function weakestTopics(p: Progress): TopicId[] {
   const all: TopicId[] = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
@@ -46,10 +54,7 @@ const shuffle = <T,>(arr: T[]): T[] => {
 
 /** Arma una sesión: 'mix' (temas débiles + repasos), 'rev' (solo repasos) o un tema concreto. */
 export function buildSession(p: Progress, mode: string, today: string): GrammarItem[] {
-  const items = allItems(p);
-  const due = dueCards(p, today)
-    .map((r) => items.find((x) => x.id === r.id))
-    .filter((x): x is GrammarItem => Boolean(x));
+  const due = dueItems(p, today);
   if (mode === 'rev') return due.slice(0, 10);
   if (mode === 'mix') {
     const picked: GrammarItem[] = due.slice(0, 3);

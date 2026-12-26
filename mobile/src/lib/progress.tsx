@@ -1,40 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { addDays, dayKey } from '@/src/lib/dates';
-import type { ActivityKind, Progress } from '@/src/lib/types';
+import { EMPTY_PROGRESS } from '@/src/lib/activity';
+import type { Progress } from '@/src/lib/types';
 
 const KEY = 'fluent-path/progress/v1';
-
-export const EMPTY_PROGRESS: Progress = {
-  streak: 0,
-  last: '',
-  days: {},
-  topics: {},
-  review: [],
-  generated: [],
-  writing: [],
-  speaking: [],
-  practice: [],
-};
-
-/** Suma un día a la racha si la actividad es de hoy y la última fue ayer. */
-export function registerActivity(p: Progress, kind: ActivityKind, today = dayKey()): Progress {
-  let { streak, last } = p;
-  if (last !== today) {
-    streak = last === addDays(today, -1) ? streak + 1 : 1;
-    last = today;
-  }
-  const days = { ...p.days, [today]: [...(p.days[today] ?? []), kind].slice(-10) };
-  const keys = Object.keys(days).sort();
-  while (keys.length > 40) delete days[keys.shift() as string];
-  return { ...p, streak, last, days };
-}
-
-/** Racha visible: si no estudiaste hoy ni ayer, ya se cortó. */
-export function liveStreak(p: Progress, today = dayKey()): number {
-  return p.last === today || p.last === addDays(today, -1) ? p.streak : 0;
-}
 
 type Ctx = {
   progress: Progress;

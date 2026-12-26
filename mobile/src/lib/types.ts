@@ -37,4 +37,6 @@ export type GradeResult = {
   tips: string[];
   improved?: string;
   engine: 'claude' | 'rubric';
+  /** No se pudo revisar la gramática: la nota es orientativa y no cuenta para el promedio. */
+  provisional?: boolean;
 };

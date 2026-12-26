@@ -5,9 +5,10 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Body, Button, Card, Feedback, Heading, Note, Option, Row, Screen, Title, useTheme } from '@/src/components/ui';
 import { PASSAGES } from '@/src/data/passages';
+import { registerActivity } from '@/src/lib/activity';
 import { generatePassage } from '@/src/lib/api';
 import { dayKey } from '@/src/lib/dates';
-import { registerActivity, useProgress } from '@/src/lib/progress';
+import { useProgress } from '@/src/lib/progress';
 import type { Passage } from '@/src/lib/types';
 
 export default function Practice() {

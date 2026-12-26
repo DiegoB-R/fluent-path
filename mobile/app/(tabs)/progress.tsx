@@ -1,10 +1,12 @@
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Bar, Body, Button, Card, Heading, Note, Screen, Title, useTheme } from '@/src/components/ui';
 import { TOPICS } from '@/src/data/grammar';
+import { liveStreak } from '@/src/lib/activity';
+import { confirmDestructive } from '@/src/lib/confirm';
 import { addDays, dayKey } from '@/src/lib/dates';
 import { B2_LEVEL, cefr, recentAverage } from '@/src/lib/levels';
-import { liveStreak, useProgress } from '@/src/lib/progress';
+import { useProgress } from '@/src/lib/progress';
 import { accuracy } from '@/src/lib/srs';
 import type { TopicId } from '@/src/lib/types';
 
@@ -80,10 +82,7 @@ export default function ProgressScreen() {
         ghost
         style={{ marginTop: 12 }}
         onPress={() =>
-          Alert.alert('¿Borrar tu progreso?', 'Se borran tu racha, tus resultados y tu repaso. No se puede deshacer.', [
-            { text: 'Cancelar', style: 'cancel' },
-            { text: 'Borrar', style: 'destructive', onPress: reset },
-          ])
+          confirmDestructive('¿Borrar tu progreso?', 'Se borran tu racha, tus resultados y tu repaso. No se puede deshacer.', 'Borrar', reset)
         }
       />
     </Screen>

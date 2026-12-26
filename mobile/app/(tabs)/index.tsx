@@ -3,9 +3,10 @@ import { Pressable, View } from 'react-native';
 
 import { Body, Button, Card, Heading, Note, Pill, Screen, Title, useTheme } from '@/src/components/ui';
 import { TOPICS } from '@/src/data/grammar';
+import { liveStreak, planActivities } from '@/src/lib/activity';
 import { dayKey } from '@/src/lib/dates';
-import { liveStreak, useProgress } from '@/src/lib/progress';
-import { accuracy, dueCards, weakestTopics } from '@/src/lib/srs';
+import { useProgress } from '@/src/lib/progress';
+import { accuracy, dueItems, weakestTopics } from '@/src/lib/srs';
 import type { ActivityKind } from '@/src/lib/types';
 
 /** Plan semanal: domingo = 0. Grammar casi diario porque es el punto más débil. */
@@ -42,10 +43,12 @@ export default function Today() {
   const today = dayKey();
   const plan = PLAN[new Date().getDay()];
   const doneToday = progress.days[today] ?? [];
-  const due = dueCards(progress, today).length;
+  const due = dueItems(progress, today).length;
+  const acts = planActivities(plan.acts, doneToday, due);
+  const noReview = plan.acts.includes('rev') && !acts.includes('rev');
   const weak = weakestTopics(progress).slice(0, 2);
   const streak = liveStreak(progress, today);
-  const others = (Object.keys(ACTS) as ActivityKind[]).filter((k) => !plan.acts.includes(k));
+  const others = (Object.keys(ACTS) as ActivityKind[]).filter((k) => !acts.includes(k));
 
   return (
     <Screen>
@@ -53,9 +56,9 @@ export default function Today() {
         Racha: {streak} {streak === 1 ? 'día' : 'días'}
       </Note>
       <Title>Hoy toca: {plan.title}</Title>
-      <Body muted>{plan.text} Unos 25 minutos.</Body>
+      <Body muted>{noReview ? 'No tienes errores pendientes, así que hoy haz la mezcla.' : plan.text} Unos 25 minutos.</Body>
 
-      {plan.acts.map((k) => {
+      {acts.map((k) => {
         const done = doneToday.includes(k);
         return (
           <Card key={k} highlight={!done}>

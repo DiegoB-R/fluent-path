@@ -4,9 +4,10 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Bar, Body, Button, Feedback, Note, Option, Row, Screen, styles, Title, useTheme } from '@/src/components/ui';
 import { TOPICS } from '@/src/data/grammar';
+import { registerActivity } from '@/src/lib/activity';
 import { ApiError, generateGrammar } from '@/src/lib/api';
 import { dayKey } from '@/src/lib/dates';
-import { registerActivity, useProgress } from '@/src/lib/progress';
+import { useProgress } from '@/src/lib/progress';
 import { buildSession, scheduleReview, weakestTopics } from '@/src/lib/srs';
 import { optionsOf, type GrammarItem } from '@/src/lib/types';
 

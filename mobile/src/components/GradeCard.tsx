@@ -14,6 +14,7 @@ export function GradeCard({ result }: { result: GradeResult }) {
         {result.level.toFixed(1)} · {cefr(result.level)}
       </Text>
       <Body>{result.summary}</Body>
+      {result.provisional ? <Note>Nota provisional: no cuenta para tu promedio. Vuelve a calificar en un rato.</Note> : null}
       {result.errors.length > 0 && (
         <View style={{ marginTop: 14 }}>
           <Heading>Correcciones</Heading>

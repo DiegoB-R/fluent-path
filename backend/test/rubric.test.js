@@ -33,7 +33,7 @@ test('un ensayo de Part 2 demasiado corto no pasa de A1', () => {
   assert.ok(scoreText({ kind: 'writing', part: 2, metrics: measure(strong), errorCount: 0 }) < 2);
 });
 
-test('si LanguageTool no responde, califica solo con la rúbrica', async () => {
+test('si LanguageTool no responde, la nota es provisional y no llega a B2', async () => {
   const failing = async () => {
     throw new Error('sin red');
   };
@@ -41,6 +41,13 @@ test('si LanguageTool no responde, califica solo con la rúbrica', async () => {
   assert.equal(r.engine, 'rubric');
   assert.deepEqual(r.errors, []);
   assert.match(r.summary, /No se pudo revisar/);
+  assert.equal(r.provisional, true);
+
+  // En Part 1 este texto sacaría B2 o más si "sin revisar" contara como "cero errores".
+  const metrics = measure(strong);
+  assert.ok(scoreText({ kind: 'writing', part: 1, metrics, errorCount: 0 }) >= 3.5);
+  const part1 = await gradeWithRubric({ kind: 'writing', part: 1, text: strong }, { fetch: failing });
+  assert.ok(part1.level < 3.5);
 });
 
 test('convierte los errores de LanguageTool en correcciones', async () => {
@@ -50,6 +57,7 @@ test('convierte los errores de LanguageTool en correcciones', async () => {
     json: async () => ({ matches: [{ offset: 4, length: 4, message: 'Concordancia', replacements: [{ value: 'has' }] }] }),
   });
   const r = await gradeWithRubric({ kind: 'writing', part: 1, text }, { fetch: fake });
+  assert.equal(r.provisional, false);
   assert.deepEqual(r.errors[0], { original: 'have', correction: 'has', why: 'Concordancia' });
 });
 
