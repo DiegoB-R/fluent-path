@@ -1,0 +1,87 @@
+# Fluent Path
+
+A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Plus** exam, built around the skills that lower a score the most: grammar accuracy, writing and speaking.
+
+> 🇲🇽 App móvil para estudiar inglés rumbo al B2 del iTEP: lecciones cortas en español, práctica con repaso espaciado y calificación de Writing y Speaking con IA o con un corrector gratuito.
+
+<p align="center">
+  <img src="docs/home.png" width="230" alt="Today screen">
+  <img src="docs/drill.png" width="230" alt="Grammar drill">
+  <img src="docs/progress.png" width="230" alt="Progress screen">
+</p>
+
+## Features
+
+- **Daily plan.** Each weekday sets a 25-minute session (grammar plus writing, speaking, or reading and listening) and keeps a study streak.
+- **Grammar with spaced repetition.** 8 iTEP topics, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
+- **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
+- **Reading and Listening.** Generated B2 passages and mini lectures with questions; listening uses the device's text to speech. An offline bank works without the backend.
+- **Progress.** Accuracy per grammar topic, writing and speaking levels against the B2 line, and a 14-day activity grid. Everything is stored on the device.
+
+## Architecture
+
+```
+fluent-path/
+├── mobile/    Expo (React Native) + Expo Router + TypeScript
+│   ├── app/            screens (tabs, lesson, drill, practice)
+│   └── src/
+│       ├── data/       grammar bank, lessons, prompts, offline passages
+│       ├── lib/        spaced repetition, progress store, API client
+│       └── components/ UI kit, open-response screen, grade card
+└── backend/   Node.js + Express
+    └── src/
+        ├── app.js              routes, validation, rate limit
+        └── providers/
+            ├── claude.js       grading and generation with Claude (Haiku)
+            └── rubric.js       free grader: LanguageTool + scoring rubric
+```
+
+The grading engine is swappable. With an `ANTHROPIC_API_KEY` the backend uses Claude; without one, or if the AI call fails, it falls back to the free rubric, which combines [LanguageTool](https://dev.languagetool.org/public-http-api) grammar checks with length, connectors, lexical diversity and sentence complexity. The app never depends on the backend for its core loop: lessons, drills and progress work offline.
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/health` | Status and active engine (`claude` or `rubric`) |
+| `POST /api/grade` | `{ kind: 'writing' \| 'speaking', part: 1 \| 2, prompt, text }` → level, CEFR, corrections, tips |
+| `POST /api/generate/grammar` | `{ topics, count }` → new validated questions (AI only) |
+| `POST /api/generate/passage` | `{ mode: 'read' \| 'listen' }` → passage with questions (AI only) |
+
+## Getting started
+
+Requirements: Node.js 20+ and the Expo Go app on your phone.
+
+```bash
+# 1. Backend
+cd backend
+npm install
+cp .env.example .env      # optional: add ANTHROPIC_API_KEY
+npm run dev               # http://localhost:4000
+
+# 2. Mobile (in another terminal)
+cd mobile
+npm install
+cp .env.example .env      # set your computer's LAN IP, e.g. http://192.168.1.50:4000
+npx expo start            # scan the QR code with Expo Go
+```
+
+Phone and computer must be on the same Wi-Fi network. `localhost` does not work from the phone.
+
+## Tests
+
+```bash
+cd backend && npm test        # rubric scoring, LanguageTool mapping, AI output validation
+cd mobile && npm run typecheck
+```
+
+## Notes
+
+Levels are practice estimates, not official iTEP scores. Questions are original and follow the published iTEP format; they are not real exam items. iTEP is a trademark of iTEP International, which is not affiliated with this project.
+
+## Roadmap
+
+- Sync progress across devices with PostgreSQL and accounts
+- Native speech recognition and pronunciation feedback (development build)
+- Full timed mock exam inside the app
+
+## License
+
+MIT © Diego Blanco Rodriguez
