@@ -40,6 +40,12 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fc5f1fdc-bf3c-483c-8cab-ba5d056b2708"
+      }
+    },
+    "owner": "epicmatrix"
   }
 }
