@@ -9,11 +9,13 @@ export function useTheme() {
   return Colors[useColorScheme() ?? 'light'];
 }
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+export function Screen({ children, scroll = true, top }: { children: ReactNode; scroll?: boolean; top?: ReactNode }) {
   const c = useTheme();
   const body = <View style={styles.inner}>{children}</View>;
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.background }}>
+      {/* Contenido fijo arriba, por ejemplo el cronómetro del simulacro. */}
+      {top ? <View style={[styles.inner, { paddingTop: 4 }]}>{top}</View> : null}
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {body}
@@ -141,15 +143,16 @@ export function Option({
   index: number;
   label: string;
   onPress: () => void;
-  state: 'idle' | 'right' | 'wrong' | 'locked';
+  state: 'idle' | 'picked' | 'right' | 'wrong' | 'locked';
 }) {
   const c = useTheme();
-  const border = state === 'right' ? c.slate : state === 'wrong' ? c.red : c.line;
-  const bg = state === 'right' ? c.slate + '22' : state === 'wrong' ? c.red + '1f' : 'transparent';
+  const border = state === 'right' ? c.slate : state === 'wrong' ? c.red : state === 'picked' ? c.text : c.line;
+  const bg = state === 'right' ? c.slate + '22' : state === 'wrong' ? c.red + '1f' : state === 'picked' ? c.panel : 'transparent';
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={state !== 'idle'}
+      accessibilityState={{ selected: state === 'picked' }}
+      disabled={state !== 'idle' && state !== 'picked'}
       onPress={onPress}
       style={({ pressed }) => [styles.option, { borderColor: border, backgroundColor: bg, opacity: pressed ? 0.8 : 1 }]}>
       <View style={[styles.letter, { borderColor: c.text }]}>

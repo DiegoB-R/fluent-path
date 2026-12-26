@@ -85,6 +85,7 @@ export async function checkGrammar(text, fetchImpl = fetch) {
     if (!res.ok) return null;
     const data = await res.json();
     return (data.matches ?? []).map((m) => ({
+      offset: m.offset,
       original: text.slice(m.offset, m.offset + m.length) || m.context?.text || '',
       correction: m.replacements?.[0]?.value ?? '(revisa esta parte)',
       why: m.message ?? 'Posible error.',

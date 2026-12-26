@@ -8,7 +8,7 @@ import { registerActivity } from '@/src/lib/activity';
 import { ApiError, generateGrammar } from '@/src/lib/api';
 import { dayKey } from '@/src/lib/dates';
 import { useProgress } from '@/src/lib/progress';
-import { buildSession, scheduleReview, weakestTopics } from '@/src/lib/srs';
+import { buildSession, recordAnswer, weakestTopics } from '@/src/lib/srs';
 import { optionsOf, type GrammarItem } from '@/src/lib/types';
 
 const LETTERS = 'ABCD';
@@ -103,12 +103,7 @@ export default function Drill() {
     if (ok) setScore((s) => s + 1);
     const today = dayKey();
     update((p) => {
-      const t = p.topics[item.t] ?? { c: 0, n: 0 };
-      const next = {
-        ...p,
-        topics: { ...p.topics, [item.t]: { c: t.c + (ok ? 1 : 0), n: t.n + 1 } },
-        review: scheduleReview(p.review, item.id, ok, today),
-      };
+      const next = recordAnswer(p, item, ok, today);
       return i === items.length - 1 ? registerActivity(next, mode === 'rev' ? 'rev' : 'mix', today) : next;
     });
   };

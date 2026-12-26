@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
@@ -7,6 +8,7 @@ import { recordGrade } from '@/src/lib/activity';
 import { gradeResponse, type GradeKind } from '@/src/lib/api';
 import { formatClock, wordCount } from '@/src/lib/dates';
 import { useProgress } from '@/src/lib/progress';
+import { addMistakes, toMistakes } from '@/src/lib/recall';
 import type { GradeResult } from '@/src/lib/types';
 import { useCountdown } from '@/src/lib/useCountdown';
 
@@ -83,7 +85,7 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
       setRepeat(counted.current);
       if (!counted.current) {
         counted.current = !r.provisional;
-        update((p) => recordGrade(p, cfg.kind, r));
+        update((p) => addMistakes(recordGrade(p, cfg.kind, r), toMistakes(text, r.errors)));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo calificar.');
@@ -143,6 +145,7 @@ export function OpenResponse({ cfg }: { cfg: Config }) {
       {error ? <Body style={{ color: c.red, marginTop: 12 }}>{error}</Body> : null}
       {result && repeat ? <Note>Solo tu primera nota de esta consigna cuenta para tu promedio. Para sumar otra, usa Otra consigna.</Note> : null}
       {result && <GradeCard result={result} />}
+      {result && result.errors.length > 0 ? <Button label="Practicar mis errores" ghost onPress={() => router.push('/recall?deck=err')} style={{ marginTop: 8 }} /> : null}
     </Screen>
   );
 }

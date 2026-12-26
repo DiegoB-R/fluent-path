@@ -1,4 +1,5 @@
 // Banco de gramática estilo iTEP: lecciones cortas en español y preguntas de completar (c) o encontrar el error (e).
+import { EXTRA_ERRORS } from '@/src/data/grammarErrors';
 import type { GrammarItem, TopicId } from '@/src/lib/types';
 
 export const TOPICS: Record<TopicId, string> = {
@@ -69,6 +70,7 @@ export const LESSONS: Record<TopicId, string[]> = {
 };
 
 export const BANK: GrammarItem[] = [
+ ...EXTRA_ERRORS,
  {
   "t": "t1",
   "k": "c",

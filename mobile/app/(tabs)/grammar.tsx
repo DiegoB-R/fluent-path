@@ -5,18 +5,18 @@ import { Bar, Body, Button, Note, Row, Screen, Title, useTheme } from '@/src/com
 import { TOPICS } from '@/src/data/grammar';
 import { dayKey } from '@/src/lib/dates';
 import { useProgress } from '@/src/lib/progress';
-import { accuracy, dueCards } from '@/src/lib/srs';
+import { accuracy, dueItems } from '@/src/lib/srs';
 import type { TopicId } from '@/src/lib/types';
 
 export default function Grammar() {
   const { progress } = useProgress();
   const c = useTheme();
-  const due = dueCards(progress, dayKey()).length;
+  const due = dueItems(progress, dayKey()).length;
 
   return (
     <Screen>
       <Title>Grammar</Title>
-      <Body muted>Elige un tema: primero la mini lección y luego 6 preguntas. O haz la mezcla, que se enfoca en lo que más fallas.</Body>
+      <Body muted>Elige un tema: primero la mini lección y luego 9 preguntas. O haz la mezcla, que se enfoca en lo que más fallas.</Body>
       <Row>
         <Button label="Mezcla de 10" onPress={() => router.push('/drill?mode=mix')} />
         <Button label={`Repaso (${due})`} ghost onPress={() => router.push('/drill?mode=rev')} />

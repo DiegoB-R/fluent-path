@@ -12,10 +12,14 @@ A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Pl
 
 ## Features
 
-- **Daily plan.** Each weekday sets a 25-minute session (grammar plus writing, speaking, or reading and listening) and keeps a study streak.
+- **Daily plan.** Each weekday sets a 30-minute session (grammar and key phrases plus writing or speaking, or reading, listening and dictation) and keeps a study streak.
 - **Grammar with spaced repetition.** 8 iTEP topics, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
 - **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
 - **Reading and Listening.** Generated B2 passages and mini lectures with questions; listening uses the device's text to speech. An offline bank works without the backend.
+- **My mistakes.** Corrections from your own writing and speaking become exercises: fix the exact part you got wrong, with spaced repetition.
+- **Key phrases and dictation.** Type the connectors and structures an essay needs, and write down what you hear with word-by-word feedback.
+- **Mock exam.** All five Academic-Plus sections with their real time limits. It saves after each section, so you can continue later.
+- **Backup.** Export your progress to a file and import it on another device.
 - **Progress.** Accuracy per grammar topic, writing and speaking levels against the B2 line, and a 14-day activity grid. Levels and results are stored only on the device, so each user sees only their own.
 
 ## Architecture
@@ -69,7 +73,7 @@ Phone and computer must be on the same Wi-Fi network. `localhost` does not work 
 
 ```bash
 cd backend && npm test        # rubric scoring, LanguageTool mapping, AI output validation
-cd mobile && npm test         # streak, spaced repetition, daily plan, grade history
+cd mobile && npm test         # streak, spaced repetition, daily plan, mock exam, backups
 cd mobile && npm run typecheck
 ```
 
@@ -81,7 +85,6 @@ Levels are practice estimates, not official iTEP scores. Questions are original 
 
 - Sync progress across devices with PostgreSQL and accounts
 - Native speech recognition and pronunciation feedback (development build)
-- Full timed mock exam inside the app
 
 ## License
 

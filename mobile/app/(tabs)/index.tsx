@@ -12,12 +12,12 @@ import { SKILLS, type ActivityKind } from '@/src/lib/types';
 /** Plan semanal: domingo = 0. Grammar casi diario porque es el punto más débil. */
 const PLAN: { title: string; text: string; acts: ActivityKind[] }[] = [
   { title: 'Repaso', text: 'Repasa tus errores de la semana.', acts: ['rev'] },
-  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'w'] },
-  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 's'] },
-  { title: 'Grammar + Writing', text: 'Gramática y un ensayo.', acts: ['mix', 'w'] },
-  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 's'] },
-  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'w'] },
-  { title: 'Reading + Listening', text: 'Mantén tus secciones fuertes.', acts: ['read', 'listen'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'phr', 'w'] },
+  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 'phr', 's'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un ensayo.', acts: ['mix', 'phr', 'w'] },
+  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 'phr', 's'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'phr', 'w'] },
+  { title: 'Reading + Listening', text: 'Mantén tus secciones fuertes.', acts: ['read', 'listen', 'dict'] },
 ];
 
 const ACTS: Record<ActivityKind, { label: string; hint: string; href: Href }> = {
@@ -27,6 +27,10 @@ const ACTS: Record<ActivityKind, { label: string; hint: string; href: Href }> = 
   s: { label: 'Speaking', hint: 'Habla con cronómetro', href: '/speaking' },
   read: { label: 'Reading', hint: 'Un texto con preguntas', href: '/practice/read' },
   listen: { label: 'Listening', hint: 'Un audio con preguntas', href: '/practice/listen' },
+  phr: { label: 'Frases clave', hint: 'Conectores y estructuras: escríbelos tú', href: '/recall?deck=phr' },
+  err: { label: 'Mis errores', hint: 'Corrige lo que fallaste al escribir o hablar', href: '/recall?deck=err' },
+  dict: { label: 'Dictado', hint: 'Escucha y escribe 5 oraciones', href: '/dictation' },
+  mock: { label: 'Simulacro', hint: 'Examen completo, unos 80 minutos', href: '/mock' },
 };
 
 export default function Today() {
@@ -49,7 +53,7 @@ export default function Today() {
         Racha: {streak} {streak === 1 ? 'día' : 'días'}
       </Note>
       <Title>Hoy toca: {plan.title}</Title>
-      <Body muted>{noReview ? 'No tienes errores pendientes, así que hoy haz la mezcla.' : plan.text} Unos 25 minutos.</Body>
+      <Body muted>{noReview ? 'No tienes errores pendientes, así que hoy haz la mezcla.' : plan.text} Unos 30 minutos.</Body>
 
       {acts.map((k) => {
         const done = doneToday.includes(k);

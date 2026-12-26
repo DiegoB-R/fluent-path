@@ -25,6 +25,16 @@ export function scheduleReview(review: ReviewCard[], id: string, correct: boolea
   return review.map((r) => (r.id === id ? { id, box, due: addDays(today, INTERVALS[box]) } : r));
 }
 
+/** Guarda una respuesta de gramática: aciertos del tema y repaso. */
+export function recordAnswer(p: Progress, item: GrammarItem, ok: boolean, today: string): Progress {
+  const t = p.topics[item.t] ?? { c: 0, n: 0 };
+  return {
+    ...p,
+    topics: { ...p.topics, [item.t]: { c: t.c + (ok ? 1 : 0), n: t.n + 1 } },
+    review: scheduleReview(p.review, item.id, ok, today),
+  };
+}
+
 export const dueCards = (p: Progress, today: string) => p.review.filter((r) => r.due <= today);
 
 export const allItems = (p: Progress): GrammarItem[] => [...BANK, ...p.generated];
@@ -43,7 +53,7 @@ export function weakestTopics(p: Progress): TopicId[] {
   return [...all].sort((a, b) => (accuracy(p, a) ?? 0.3) - (accuracy(p, b) ?? 0.3));
 }
 
-const shuffle = <T,>(arr: T[]): T[] => {
+export const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

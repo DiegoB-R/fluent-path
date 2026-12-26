@@ -15,12 +15,28 @@ export type ReviewCard = { id: string; box: number; due: string };
 export type LevelEntry = { d: string; lv: number };
 export type PracticeEntry = { d: string; m: 'read' | 'listen'; c: number; n: number };
 
-export type ActivityKind = 'mix' | 'rev' | 'w' | 's' | 'read' | 'listen';
+export type ActivityKind = 'mix' | 'rev' | 'w' | 's' | 'read' | 'listen' | 'phr' | 'err' | 'dict' | 'mock';
 
 export const SKILLS = ['Grammar', 'Listening', 'Reading', 'Writing', 'Speaking'] as const;
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 /** Niveles de partida que captura cada persona. */
 export type Baseline = { d: string; levels: Partial<Record<(typeof SKILLS)[number], (typeof CEFR_LEVELS)[number]>> };
+
+/** Un error propio con la oración donde estaba, para practicarlo. */
+export type Mistake = { id: string; before: string; original: string; after: string; correction: string; why: string };
+
+export type Tally = { c: number; n: number };
+/** Resultado por sección: aciertos, o nivel 0 a 6 (null = sin calificar). */
+export type ExamScores = {
+  grammar?: Tally;
+  listening?: Tally;
+  reading?: Tally;
+  w1?: number | null;
+  w2?: number | null;
+  s1?: number | null;
+  s2?: number | null;
+};
+export type ExamResult = { d: string; scores: ExamScores };
 
 export type Progress = {
   baseline: Baseline | null;
@@ -33,9 +49,16 @@ export type Progress = {
   writing: LevelEntry[];
   speaking: LevelEntry[];
   practice: PracticeEntry[];
+  /** Repaso de frases clave y de errores propios. */
+  cards: ReviewCard[];
+  mistakes: Mistake[];
+  dictation: { d: string; pct: number }[];
+  /** Simulacro en curso: sección que sigue y resultados hasta ahora. */
+  exam: { i: number; scores: ExamScores } | null;
+  exams: ExamResult[];
 };
 
-export type Correction = { original: string; correction: string; why: string };
+export type Correction = { original: string; correction: string; why: string; offset?: number };
 export type GradeResult = {
   level: number;
   summary: string;

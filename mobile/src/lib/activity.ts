@@ -12,6 +12,11 @@ export const EMPTY_PROGRESS: Progress = {
   writing: [],
   speaking: [],
   practice: [],
+  cards: [],
+  mistakes: [],
+  dictation: [],
+  exam: null,
+  exams: [],
 };
 
 /** Suma un día a la racha si la actividad es de hoy y la última fue ayer. */

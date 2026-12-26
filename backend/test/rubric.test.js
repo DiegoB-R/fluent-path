@@ -58,7 +58,7 @@ test('convierte los errores de LanguageTool en correcciones', async () => {
   });
   const r = await gradeWithRubric({ kind: 'writing', part: 1, text }, { fetch: fake });
   assert.equal(r.provisional, false);
-  assert.deepEqual(r.errors[0], { original: 'have', correction: 'has', why: 'Concordancia' });
+  assert.deepEqual(r.errors[0], { offset: 4, original: 'have', correction: 'has', why: 'Concordancia' });
 });
 
 test('bandas de iTEP a MCER', () => {
