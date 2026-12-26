@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { EMPTY_PROGRESS, liveStreak, planActivities, recordGrade, registerActivity } from '../src/lib/activity.ts';
+import { EMPTY_PROGRESS, liveStreak, recordGrade, registerActivity } from '../src/lib/activity.ts';
 import { BANK } from '../src/data/grammar.ts';
 import { addDays } from '../src/lib/dates.ts';
 import { buildSession, dueItems, scheduleReview } from '../src/lib/srs.ts';
@@ -18,13 +18,6 @@ test('la racha sube en días seguidos, no se duplica el mismo día y se reinicia
   assert.equal(liveStreak(p, '2027-01-02'), 2);
   assert.equal(liveStreak(p, '2027-01-03'), 0);
   assert.equal(registerActivity(p, 'mix', '2027-01-03').streak, 1);
-});
-
-test('sin repasos pendientes, el plan cambia el repaso por la mezcla', () => {
-  assert.deepEqual(planActivities(['rev'], [], 0), ['mix']);
-  assert.deepEqual(planActivities(['rev'], [], 4), ['rev']);
-  assert.deepEqual(planActivities(['rev'], ['rev'], 0), ['rev'], 'un repaso ya hecho se sigue viendo como hecho');
-  assert.deepEqual(planActivities(['mix', 'w'], [], 0), ['mix', 'w']);
 });
 
 test('una nota normal entra al promedio y una provisional solo cuenta como actividad', () => {

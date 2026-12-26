@@ -101,7 +101,7 @@ test('un respaldo recupera todo el progreso', () => {
   let p = recordAnswer(EMPTY_PROGRESS, BANK[0], false, today);
   p = recordGrade(p, 'writing', { level: 3, summary: '', errors: [], tips: [], engine: 'rubric' }, today);
   p = addMistakes(p, toMistakes('He go home.', [{ original: 'go', correction: 'goes', why: 'x' }]));
-  p = { ...p, generated: BANK.slice(0, 40), cards: scheduleCard([], 'p1', true, today), baseline: { d: today, levels: { Grammar: 'A2' } }, dictation: [{ d: today, pct: 0.5 }], skills: { main: { c: 1, n: 2 }, closing: { c: 0, n: 1 } }, practice: [{ d: today, m: 'read', c: 1, n: 4 }], exam: { i: 3, scores: { grammar: { c: 1, n: 25 } } }, exams: [{ d: today, scores: { w1: null, s1: 3.5 } }] };
+  p = { ...p, generated: BANK.slice(0, 40), cards: scheduleCard([], 'p1', true, today), baseline: { d: today, levels: { Grammar: 'A2' } }, dictation: [{ d: today, pct: 0.5 }], goal: { start: today, exam: '2027-04-01' }, skills: { main: { c: 1, n: 2 }, closing: { c: 0, n: 1 } }, practice: [{ d: today, m: 'read', c: 1, n: 4 }], exam: { i: 3, scores: { grammar: { c: 1, n: 25 } } }, exams: [{ d: today, scores: { w1: null, s1: 3.5 } }] };
   assert.deepEqual(parseBackup(serializeBackup(p, today)), { date: today, progress: p });
 });
 

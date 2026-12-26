@@ -12,7 +12,7 @@ A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Pl
 
 ## Features
 
-- **Daily plan.** Each weekday sets a 30-minute session (grammar and key phrases plus writing or speaking, or reading, listening and dictation) and keeps a study streak.
+- **Study plan.** Set your exam date and get a week-by-week plan with a countdown: new grammar and short tasks first, full-length tasks next, then weekly mock exams. Each day takes 15 to 45 minutes, plus a study streak.
 - **Grammar with spaced repetition.** 13 topics covering what the iTEP tests, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
 - **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
 - **Reading and Listening.** Every exam part: short and long conversations with two voices, lectures, and 250 and 450-word passages. Wrong answers explain the strategy for that kind of question. An offline bank works without the backend.
@@ -43,7 +43,7 @@ fluent-path/
             └── rubric.js       free grader: LanguageTool + scoring rubric
 ```
 
-The grading engine is swappable. With an `ANTHROPIC_API_KEY` the backend uses Claude; without one, or if the AI call fails, it falls back to the free rubric, which combines [LanguageTool](https://dev.languagetool.org/public-http-api) grammar checks with length, connectors, lexical diversity and sentence complexity. The app never depends on the backend for its core loop: lessons, drills and progress work offline.
+The grading engine is swappable. With an `ANTHROPIC_API_KEY` the backend uses Claude; without one, or if the AI call fails, it falls back to the free rubric, which combines [LanguageTool](https://dev.languagetool.org/public-http-api) grammar checks with length, connectors, lexical diversity and sentence complexity. The app never depends on the backend: lessons, drills and progress work offline, and without a server the phone runs the free rubric itself.
 
 | Endpoint | Description |
 | --- | --- |
@@ -71,6 +71,10 @@ npx expo start            # scan the QR code with Expo Go
 ```
 
 Phone and computer must be on the same Wi-Fi network. `localhost` does not work from the phone.
+
+### Install it on Android
+
+`cd mobile && npx eas-cli build -p android --profile preview` builds an APK in the cloud with a free Expo account. It works without the backend.
 
 ## Tests
 

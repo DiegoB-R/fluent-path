@@ -1,10 +1,12 @@
+import { gradeWithRubric } from '@/src/lib/rubric';
 import type { GradeResult, GrammarItem, Passage, TopicId } from '@/src/lib/types';
 
 /**
  * URL del backend. En el celular no sirve "localhost": usa la IP de tu computadora en la red,
  * por ejemplo EXPO_PUBLIC_API_URL=http://192.168.1.50:4000 en mobile/.env
+ * Sin URL, la app instalada funciona sola: califica en el teléfono y usa el banco de textos.
  */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? (typeof __DEV__ !== 'undefined' && __DEV__ ? 'http://localhost:4000' : '')).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(
@@ -16,6 +18,7 @@ export class ApiError extends Error {
 }
 
 async function post<T>(path: string, body: unknown, timeoutMs = 45000): Promise<T> {
+  if (!API_URL) throw new ApiError('Esta función necesita el servidor con IA.', 501);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -38,8 +41,15 @@ async function post<T>(path: string, body: unknown, timeoutMs = 45000): Promise<
 
 export type GradeKind = 'writing' | 'speaking';
 
-export const gradeResponse = (kind: GradeKind, part: 1 | 2, prompt: string, text: string) =>
-  post<GradeResult>('/api/grade', { kind, part, prompt, text });
+/** Califica en el servidor. Si no hay o no responde, usa el corrector gratuito desde el teléfono. */
+export async function gradeResponse(kind: GradeKind, part: 1 | 2, prompt: string, text: string): Promise<GradeResult> {
+  try {
+    return await post<GradeResult>('/api/grade', { kind, part, prompt, text });
+  } catch (e) {
+    if (API_URL && !(e instanceof ApiError && e.status === 0)) throw e;
+    return gradeWithRubric({ kind, part, text });
+  }
+}
 
 export const generateGrammar = (topics: TopicId[], count = 10) =>
   post<{ items: GrammarItem[] }>('/api/generate/grammar', { topics, count }).then((r) => r.items);

@@ -2,6 +2,7 @@ import { addDays, dayKey } from '@/src/lib/dates';
 import type { ActivityKind, GradeResult, LevelEntry, Progress } from '@/src/lib/types';
 
 export const EMPTY_PROGRESS: Progress = {
+  goal: null,
   baseline: null,
   streak: 0,
   last: '',
@@ -48,9 +49,4 @@ export function recordGrade(p: Progress, kind: 'writing' | 'speaking', result: G
 export function replaceGrade(p: Progress, kind: 'writing' | 'speaking', old: LevelEntry, level: number): Progress {
   const i = p[kind].findLastIndex((e) => e.d === old.d && e.lv === old.lv);
   return i < 0 ? p : { ...p, [kind]: p[kind].map((e, j) => (j === i ? { ...e, lv: level } : e)) };
-}
-
-/** Si toca repaso y no hay nada pendiente, lo cambia por la mezcla para que el día se pueda completar. */
-export function planActivities(acts: ActivityKind[], done: ActivityKind[], due: number): ActivityKind[] {
-  return acts.map((k) => (k === 'rev' && due === 0 && !done.includes('rev') ? 'mix' : k));
 }

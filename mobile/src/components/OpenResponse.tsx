@@ -35,10 +35,10 @@ const pick = (arr: string[], not?: string) => {
 };
 
 /** Pantalla compartida de Writing y Speaking: consigna, cronómetro, respuesta y calificación. */
-export function OpenResponse({ cfg }: { cfg: Config }) {
+export function OpenResponse({ cfg, initialPart }: { cfg: Config; initialPart?: 0 | 1 }) {
   const c = useTheme();
   const { update } = useProgress();
-  const [part, setPart] = useState<0 | 1>(cfg.kind === 'writing' ? 1 : 0);
+  const [part, setPart] = useState<0 | 1>(initialPart ?? (cfg.kind === 'writing' ? 1 : 0));
   const [prompt, setPrompt] = useState(() => pick(cfg.prompts[part]));
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<'idle' | 'listen' | 'prep' | 'go' | 'done'>('idle');

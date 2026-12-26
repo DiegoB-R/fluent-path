@@ -48,6 +48,8 @@ export type ExamScores = {
 export type ExamResult = { d: string; scores: ExamScores };
 
 export type Progress = {
+  /** Fecha del examen y el día en que empezó el plan. */
+  goal: { start: string; exam: string } | null;
   baseline: Baseline | null;
   streak: number;
   last: string;

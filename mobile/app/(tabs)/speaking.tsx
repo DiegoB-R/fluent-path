@@ -1,9 +1,15 @@
+import { useLocalSearchParams } from 'expo-router';
+
 import { OpenResponse } from '@/src/components/OpenResponse';
 import { SPEAKING_PROMPTS } from '@/src/data/prompts';
 
 export default function Speaking() {
+  // El plan abre la parte que toca; al cambiar de parte se empieza una consigna nueva.
+  const { part } = useLocalSearchParams<{ part?: string }>();
   return (
     <OpenResponse
+      key={part}
+      initialPart={part === '1' ? 0 : part === '2' ? 1 : undefined}
       cfg={{
         kind: 'speaking',
         title: 'Speaking',

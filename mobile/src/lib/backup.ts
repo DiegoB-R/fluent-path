@@ -21,6 +21,7 @@ const scores: Check = (x) =>
 
 /** Forma válida de cada campo: un archivo dañado no debe poder romper la app al abrirla. */
 const CHECKS: Record<keyof Progress, Check> = {
+  goal: (x) => x === null || (obj(x) && day(x.start) && day(x.exam) && x.start <= x.exam),
   baseline: (x) => x === null || (obj(x) && day(x.d) && obj(x.levels) && Object.values(x.levels).every(str)),
   streak: (x) => Number.isInteger(x) && x >= 0,
   last: (x) => x === '' || day(x),
