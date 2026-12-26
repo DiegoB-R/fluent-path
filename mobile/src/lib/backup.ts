@@ -1,5 +1,5 @@
 import { EMPTY_PROGRESS } from '@/src/lib/activity';
-import type { Progress } from '@/src/lib/types';
+import { QUESTION_KINDS, RESPONSE_KEYS, type Progress } from '@/src/lib/types';
 
 const APP = 'fluent-path';
 export const MAX_BACKUP_CHARS = 2_000_000;
@@ -14,7 +14,8 @@ const four: Check = (x) => list(str)(x) && x.length === 4;
 const card: Check = (x) => obj(x) && str(x.id) && Number.isInteger(x.box) && x.box >= 0 && x.box < 5 && day(x.due);
 const level: Check = (x) => obj(x) && day(x.d) && num(x.lv);
 const tally: Check = (x) => obj(x) && num(x.c) && num(x.n);
-const topic: Check = (x) => /^t[1-8]$/.test(x);
+const topic: Check = (x) => /^t([1-9]|1[0-3])$/.test(x);
+const skill: Check = (x) => ([...QUESTION_KINDS, ...RESPONSE_KEYS] as string[]).includes(x);
 const scores: Check = (x) =>
   obj(x) && Object.entries(x).every(([k, v]) => (['grammar', 'listening', 'reading'].includes(k) ? tally(v) : ['w1', 'w2', 's1', 's2'].includes(k) && (v === null || num(v))));
 
@@ -33,6 +34,7 @@ const CHECKS: Record<keyof Progress, Check> = {
   cards: list(card),
   mistakes: list((x) => obj(x) && [x.id, x.before, x.original, x.after, x.correction, x.why].every(str)),
   dictation: list((x) => obj(x) && day(x.d) && num(x.pct)),
+  skills: (x) => obj(x) && Object.entries(x).every(([k, v]) => skill(k) && tally(v)),
   exam: (x) => x === null || (obj(x) && Number.isInteger(x.i) && x.i >= 0 && x.i < 7 && scores(x.scores)),
   exams: list((x) => obj(x) && day(x.d) && scores(x.scores)),
 };

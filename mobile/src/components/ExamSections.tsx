@@ -1,16 +1,18 @@
-import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
+import { KeyList } from '@/src/components/Keys';
 import { Body, Button, Card, Heading, Note, Option, Row, Screen, styles, Title, useTheme } from '@/src/components/ui';
-import { PASSAGES } from '@/src/data/passages';
 import { SPEAKING_PROMPTS, WRITING_PROMPTS } from '@/src/data/prompts';
 import { recordGrade } from '@/src/lib/activity';
-import { generatePassage, gradeResponse } from '@/src/lib/api';
+import { gradeResponse } from '@/src/lib/api';
+import { checkResponse } from '@/src/lib/checks';
 import { dayKey, formatClock, wordCount } from '@/src/lib/dates';
 import { EXAM, examGrammar } from '@/src/lib/exam';
+import { loadPassages, localExam, recordSkills } from '@/src/lib/passages';
 import { useProgress } from '@/src/lib/progress';
 import { addMistakes, toMistakes } from '@/src/lib/recall';
+import { speak } from '@/src/lib/speak';
 import { recordAnswer, shuffle } from '@/src/lib/srs';
 import { optionsOf, type Passage, type Tally } from '@/src/lib/types';
 import { useCountdown } from '@/src/lib/useCountdown';
@@ -67,6 +69,10 @@ function SectionIntro({ step, onStart, ready = true }: { step: Step; onStart: ()
         <Button label={ready ? 'Empezar sección' : 'Preparando…'} disabled={!ready} onPress={onStart} />
       </Row>
       {!ready && <ActivityIndicator style={{ marginTop: 16 }} />}
+      <Card>
+        <Heading>Claves para esta sección</Heading>
+        <KeyList step={step.key} />
+      </Card>
     </Screen>
   );
 }
@@ -102,35 +108,39 @@ export function GrammarSection({ step, onDone }: { step: Step; onDone: (score: T
   );
 }
 
+const AUDIO_NAMES = { 1: 'Conversación corta', 2: 'Conversación larga', 3: 'Clase' };
+
 export function PassageSection({ step, mode, onDone }: { step: Step; mode: 'read' | 'listen'; onDone: (score: Tally) => void }) {
   const c = useTheme();
+  const { progress, update } = useProgress();
+  // Cada simulacro usa los siguientes textos del banco.
+  const [round] = useState(progress.exams.length);
+  const cancel = useRef<(() => void) | null>(null);
   const [passages, setPassages] = useState<Passage[] | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
-  const [audio, setAudio] = useState<Record<number, 'playing' | 'done'>>({});
+  const [audio, setAudio] = useState<Record<number, 'playing' | 'done' | 'failed'>>({});
 
   useEffect(() => {
     let alive = true;
-    const local = shuffle(PASSAGES.filter((p) => p.mode === mode));
-    // Con IA los textos son nuevos; sin ella se usan los del banco.
-    Promise.all([0, 1].map((i) => generatePassage(mode, 30000).then((p): Passage => ({ ...p, id: `gen${i}`, mode })).catch(() => local[i]))).then((list) => alive && setPassages(list));
+    loadPassages(localExam(mode, round), 35000).then((r) => alive && setPassages(r.list));
     return () => {
       alive = false;
-      Speech.stop();
+      cancel.current?.();
     };
-  }, [mode]);
+  }, [mode, round]);
 
   const list = passages ?? [];
   const section = useSection(step.seconds[0], () => {
-    Speech.stop();
-    const all = list.flatMap((p, i) => p.qs.map((q, j) => answers[`${i}-${j}`] === q.a));
-    onDone({ c: all.filter(Boolean).length, n: all.length });
+    cancel.current?.();
+    const all = list.flatMap((p, i) => p.qs.map((q, j) => ({ id: q.k, picked: answers[`${i}-${j}`], ok: answers[`${i}-${j}`] === q.a })));
+    update((p) => recordSkills(p, all.filter((x) => x.picked != null)));
+    onDone({ c: all.filter((x) => x.ok).length, n: all.length });
   });
   if (!section.started) return <SectionIntro step={step} ready={passages != null} onStart={section.start} />;
 
   const play = (i: number) => {
-    const end = () => setAudio((a) => ({ ...a, [i]: 'done' }));
     setAudio((a) => ({ ...a, [i]: 'playing' }));
-    Speech.speak(list[i].text, { language: 'en-US', rate: 0.95, onDone: end, onStopped: end, onError: end });
+    cancel.current = speak(list[i].text, (ok) => setAudio((a) => ({ ...a, [i]: ok ? 'done' : 'failed' })));
   };
   const busy = Object.values(audio).includes('playing');
 
@@ -138,7 +148,7 @@ export function PassageSection({ step, mode, onDone }: { step: Step; mode: 'read
     <Screen top={<Clock left={section.left} />}>
       {list.map((p, i) => (
         <View key={i} style={{ marginBottom: 20 }}>
-          <Heading>{mode === 'listen' ? `Audio ${i + 1}` : p.title}</Heading>
+          <Heading>{mode === 'listen' ? `${i + 1}. ${AUDIO_NAMES[p.part]}` : p.title}</Heading>
           {mode === 'read' ? (
             <View style={{ backgroundColor: c.panel, padding: 14, borderRadius: 10 }}>
               {p.text.split(/\n+/).map((x, k) => (
@@ -149,10 +159,10 @@ export function PassageSection({ step, mode, onDone }: { step: Step; mode: 'read
             </View>
           ) : (
             <Row style={{ marginTop: 0 }}>
-              <Button label={audio[i] === 'playing' ? 'Reproduciendo…' : audio[i] === 'done' ? 'Audio terminado' : 'Escuchar'} disabled={busy || audio[i] === 'done'} onPress={() => play(i)} />
+              <Button label={audio[i] === 'playing' ? 'Reproduciendo…' : audio[i] === 'done' ? 'Audio terminado' : audio[i] === 'failed' ? 'No sonó: intentar otra vez' : 'Escuchar'} disabled={busy || audio[i] === 'done'} onPress={() => play(i)} />
             </Row>
           )}
-          {(mode === 'read' || audio[i]) &&
+          {(mode === 'read' || audio[i] === 'playing' || audio[i] === 'done') &&
             p.qs.map((q, j) => (
               <Question key={j} n={j + 1} text={q.q} options={q.o} value={answers[`${i}-${j}`]} onPick={(v) => setAnswers((a) => ({ ...a, [`${i}-${j}`]: v }))} />
             ))}
@@ -170,7 +180,12 @@ export function OpenSection({ step, onDone }: { step: Step; onDone: (level: numb
   const part = step.key.endsWith('1') ? 1 : 2;
   const [prompt] = useState(() => shuffle((kind === 'writing' ? WRITING_PROMPTS : SPEAKING_PROMPTS)[part - 1])[0]);
   const [text, setText] = useState('');
-  const [phase, setPhase] = useState<'idle' | 'prep' | 'go' | 'done'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'listen' | 'prep' | 'go' | 'done'>('idle');
+  const [audioOk, setAudioOk] = useState(true);
+  const cancel = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancel.current?.(), []);
+  // Speaking Part 2 solo se escucha, como en el examen. Si el audio falla, se muestra escrita.
+  const hidden = kind === 'speaking' && part === 2 && audioOk;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const clock = useCountdown();
@@ -181,8 +196,12 @@ export function OpenSection({ step, onDone }: { step: Step; onDone: (level: numb
   };
   const start = () => {
     if (kind === 'writing') return answer();
-    setPhase('prep');
-    clock.start(step.seconds[0], answer);
+    setPhase('listen');
+    cancel.current = speak(prompt, (ok) => {
+      setAudioOk(ok);
+      setPhase('prep');
+      clock.start(step.seconds[0], answer);
+    });
   };
 
   const submit = async () => {
@@ -193,7 +212,7 @@ export function OpenSection({ step, onDone }: { step: Step; onDone: (level: numb
     setError('');
     try {
       const r = await gradeResponse(kind, part, prompt, text);
-      update((p) => addMistakes(recordGrade(p, kind, r), toMistakes(text, r.errors)));
+      update((p) => recordSkills(addMistakes(recordGrade(p, kind, r), toMistakes(text, r.errors)), checkResponse(kind, part, text)));
       onDone(r.provisional ? null : r.level);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo calificar.');
@@ -203,15 +222,17 @@ export function OpenSection({ step, onDone }: { step: Step; onDone: (level: numb
 
   if (phase === 'idle') return <SectionIntro step={step} onStart={start} />;
   // En Speaking se puede corregir la transcripción del dictado después del tiempo; en Writing ya no se escribe.
-  const locked = busy || phase === 'prep' || (kind === 'writing' && phase === 'done');
+  const locked = busy || phase === 'listen' || phase === 'prep' || (kind === 'writing' && phase === 'done');
   return (
-    <Screen top={<Clock left={clock.left} />}>
+    <Screen top={<Clock left={phase === 'listen' ? step.seconds[0] : clock.left} />}>
       <View style={{ borderLeftWidth: 4, borderLeftColor: c.red, paddingLeft: 14, marginBottom: 14 }}>
-        <Text style={{ color: c.text, fontSize: 18, lineHeight: 26, fontFamily: 'serif' }}>{prompt}</Text>
+        <Text style={{ color: c.text, fontSize: 18, lineHeight: 26, fontFamily: 'serif' }}>{hidden ? 'La consigna solo se escucha. Anota las dos opiniones.' : prompt}</Text>
       </View>
       <Note>
-        {phase === 'prep'
-          ? 'Prepara tu respuesta.'
+        {phase === 'listen'
+          ? 'Escucha con atención. El tiempo de preparar empieza al terminar el audio.'
+          : phase === 'prep'
+          ? 'Prepara tu respuesta: anota palabras clave, no oraciones.'
           : phase === 'done'
             ? 'Se acabó el tiempo. Entrega tu respuesta.'
             : kind === 'speaking'
@@ -232,7 +253,7 @@ export function OpenSection({ step, onDone }: { step: Step; onDone: (level: numb
       />
       <Note>{wordCount(text)} palabras</Note>
       <Row>
-        <Button label={busy ? 'Calificando…' : error ? 'Reintentar' : 'Entregar sección'} disabled={busy || phase === 'prep'} onPress={submit} />
+        <Button label={busy ? 'Calificando…' : error ? 'Reintentar' : 'Entregar sección'} disabled={busy || phase === 'listen' || phase === 'prep'} onPress={submit} />
         {error ? <Button label="Seguir sin calificar" ghost onPress={() => onDone(null)} /> : null}
       </Row>
       {error ? <Body style={{ color: c.red, marginTop: 12 }}>{error}</Body> : null}

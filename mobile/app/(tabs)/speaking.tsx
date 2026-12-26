@@ -10,8 +10,8 @@ export default function Speaking() {
         prompts: SPEAKING_PROMPTS,
         partLabels: ['Part 1 · 45 s', 'Part 2 · 60 s'],
         hints: [
-          '30 s para preparar y 45 s para hablar. Estructura: idea, razón, ejemplo y cierre. Usa todo el tiempo.',
-          '45 s para preparar y 60 s para hablar. Da tu opinión, dos razones y un ejemplo.',
+          'Escuchas la pregunta y tienes 30 s para preparar y 45 s para hablar. Estructura: idea, razón, ejemplo y cierre. Usa todo el tiempo.',
+          'Escuchas la consigna y tienes 45 s para preparar y 60 s para hablar. Da tu opinión, dos razones y un ejemplo.',
         ],
         times: [
           [30, 45],

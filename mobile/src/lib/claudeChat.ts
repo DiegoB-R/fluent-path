@@ -6,8 +6,16 @@ export const CLAUDE_URL = 'https://claude.ai/new';
 type Task = { kind: GradeKind; part: 1 | 2; prompt: string; text: string };
 
 const TASKS = {
-  writing: { 1: 'Writing Part 1: short note, 50-75 words, 5 minutes', 2: 'Writing Part 2: opinion essay, 175-225 words, 20 minutes' },
+  writing: { 1: 'Writing Part 1: short note, 50-100 words, 5 minutes', 2: 'Writing Part 2: opinion essay, 175-250 words (under 200 usually reads as too short), 20 minutes' },
   speaking: { 1: 'Speaking Part 1: 45-second answer, speech-to-text transcript', 2: 'Speaking Part 2: 60-second answer, speech-to-text transcript' },
+};
+
+/** Criterios propios basados en lo que evalúa el iTEP. Mantener igual que en backend/src/levels.js. */
+const CRITERIA = {
+  writing:
+    'What separates the levels: 6 = varied, almost error-free sentences, precise vocabulary and clear organization. 5 = small errors that never affect meaning, varied structures, good connectors. 4 = the message is clear despite regular mistakes, mostly simple sentences, basic connectors. 3 = answers the question but with frequent errors, limited vocabulary, gaps in the logic and little depth. 2 = errors even in simple sentences, hard to follow, often too short. 1 = very little correct English. 0 = no real answer, or a memorized text that is off topic. Check that every part of the question is answered.',
+  speaking:
+    'Relevance to the question comes first: a fluent answer to a different question scores low. Then consider reasons, details and examples, use of the available time, varied vocabulary and structures, natural transitions and a clear ending. Grammar matters when it affects clarity. The opinion itself is never right or wrong, and quick self-corrections are not errors. It is a transcript: do not rate pronunciation or punish obvious transcription errors.',
 };
 
 const MARK = 'You are a strict, realistic iTEP Academic rater';
@@ -22,7 +30,8 @@ export function taskId({ kind, part, prompt, text }: Task): string {
 /** Instrucciones para pegar en el chat de Claude. */
 export function chatPrompt(task: Task): string {
   return `${MARK} and a kind English tutor for a Mexican student aiming at B2 (iTEP 3.5+).
-Rate the response on the iTEP 0.0-6.0 scale with one decimal (A1 0-1.9, A2 2.0-2.4, B1 2.5-3.4, B2 3.5-4.4, C1 4.5-5.4, C2 5.5-6.0). Consider grammar accuracy and range, vocabulary, organization and cohesion, and task completion including length.${task.kind === 'speaking' ? ' It is a transcript: do not rate pronunciation or punish obvious transcription errors.' : ''}
+Rate the response holistically on the iTEP 0-6 scale in 0.5 steps (A1 0-1.5, A2 2, B1 2.5-3, B2 3.5-4, C1 4.5-5, C2 5.5-6).
+${CRITERIA[task.kind]}
 
 Task: iTEP ${TASKS[task.kind][task.part]}
 Question: ${task.prompt}
@@ -36,7 +45,7 @@ Reply with only one JSON code block with these keys:
 - "level": number
 - "summary": 2 short sentences in Mexican Spanish, informal "tú"
 - "errors": up to 8 objects with "original" (exact words copied from the response, as short as possible), "correction" (only the replacement for those words) and "why" (one short sentence in Spanish)
-- "tips": up to 3 short strings in Spanish
+- "tips": up to 3 short strings in Spanish, each naming the one change that would raise this score the most
 - "improved": an improved version in English that keeps the student's ideas, in the same length range`;
 }
 

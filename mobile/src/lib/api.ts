@@ -44,5 +44,5 @@ export const gradeResponse = (kind: GradeKind, part: 1 | 2, prompt: string, text
 export const generateGrammar = (topics: TopicId[], count = 10) =>
   post<{ items: GrammarItem[] }>('/api/generate/grammar', { topics, count }).then((r) => r.items);
 
-export const generatePassage = (mode: 'read' | 'listen', timeoutMs?: number) =>
-  post<Omit<Passage, 'id' | 'mode'>>('/api/generate/passage', { mode }, timeoutMs);
+export const generatePassage = (mode: Passage['mode'], part: Passage['part'], timeoutMs?: number) =>
+  post<Omit<Passage, 'id' | 'mode' | 'part'>>('/api/generate/passage', { mode, part }, timeoutMs);

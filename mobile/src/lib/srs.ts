@@ -1,4 +1,4 @@
-import { BANK } from '@/src/data/grammar';
+import { BANK, TOPIC_IDS } from '@/src/data/grammar';
 import { addDays } from '@/src/lib/dates';
 import type { GrammarItem, Progress, ReviewCard, TopicId } from '@/src/lib/types';
 
@@ -49,8 +49,7 @@ export function dueItems(p: Progress, today: string): GrammarItem[] {
 
 /** Temas ordenados del más débil al más fuerte. Los que no se han practicado cuentan como 30%. */
 export function weakestTopics(p: Progress): TopicId[] {
-  const all: TopicId[] = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
-  return [...all].sort((a, b) => (accuracy(p, a) ?? 0.3) - (accuracy(p, b) ?? 0.3));
+  return [...TOPIC_IDS].sort((a, b) => (accuracy(p, a) ?? 0.3) - (accuracy(p, b) ?? 0.3));
 }
 
 export const shuffle = <T,>(arr: T[]): T[] => {
@@ -62,8 +61,18 @@ export const shuffle = <T,>(arr: T[]): T[] => {
   return a;
 };
 
+/** Mezcla las opciones para que nunca aprendas la posición en vez de la respuesta. */
+export function shuffleOptions<T extends { o: string[]; a: number }>(q: T): T {
+  const order = shuffle(q.o.map((_, i) => i));
+  return { ...q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
+}
+
+const shuffled = (items: GrammarItem[]) => items.map((x) => (x.k === 'c' ? shuffleOptions(x) : x));
+
 /** Arma una sesión: 'mix' (temas débiles + repasos), 'rev' (solo repasos) o un tema concreto. */
-export function buildSession(p: Progress, mode: string, today: string): GrammarItem[] {
+export const buildSession = (p: Progress, mode: string, today: string): GrammarItem[] => shuffled(pickSession(p, mode, today));
+
+function pickSession(p: Progress, mode: string, today: string): GrammarItem[] {
   const due = dueItems(p, today);
   if (mode === 'rev') return due.slice(0, 10);
   if (mode === 'mix') {

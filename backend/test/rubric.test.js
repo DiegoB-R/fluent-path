@@ -74,7 +74,7 @@ test('descarta preguntas generadas mal formadas', () => {
     [
       { t: 't1', k: 'c', q: 'I ___ here.', o: ['a', 'b', 'c', 'd'], a: 1, e: 'ok' },
       { t: 't1', k: 'c', q: 'Sin hueco', o: ['a', 'b', 'c', 'd'], a: 1, e: 'x' },
-      { t: 't9', k: 'e', p: ['a', 'b', 'c', 'd'], a: 0, e: 'tema inválido' },
+      { t: 't99', k: 'e', p: ['a', 'b', 'c', 'd'], a: 0, e: 'tema inválido' },
       { t: 't3', k: 'e', p: ['a', 'b', 'c', 'd'], a: 2, e: 'ok' },
     ],
     1,

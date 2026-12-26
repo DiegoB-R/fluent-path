@@ -57,7 +57,7 @@ export function createApp() {
 
   app.post('/api/generate/grammar', async (req, res) => {
     if (!claudeEnabled()) return res.status(501).json({ error: 'La IA no está configurada en el servidor.' });
-    const topics = Array.isArray(req.body?.topics) ? req.body.topics.filter((t) => typeof t === 'string' && /^t[1-8]$/.test(t)).slice(0, 8) : [];
+    const topics = Array.isArray(req.body?.topics) ? req.body.topics.filter((t) => typeof t === 'string' && /^t([1-9]|1[0-3])$/.test(t)).slice(0, 13) : [];
     const count = Math.min(Math.max(Number(req.body?.count) || 10, 1), 15);
     if (!topics.length) return badRequest(res, 'Faltan los temas');
     try {
@@ -73,8 +73,10 @@ export function createApp() {
   app.post('/api/generate/passage', async (req, res) => {
     if (!claudeEnabled()) return res.status(501).json({ error: 'La IA no está configurada en el servidor.' });
     const mode = req.body?.mode === 'listen' ? 'listen' : 'read';
+    const part = req.body?.part ?? 2;
+    if (!(mode === 'listen' ? [1, 2, 3] : [1, 2]).includes(part)) return badRequest(res, 'part no es válida');
     try {
-      return res.json(await generatePassageWithClaude({ mode }));
+      return res.json(await generatePassageWithClaude({ mode, part }));
     } catch (err) {
       console.error('[generate/passage]', err?.status ?? '', err?.message ?? err);
       return res.status(502).json({ error: 'No se pudo generar el texto.' });

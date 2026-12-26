@@ -13,14 +13,15 @@ A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Pl
 ## Features
 
 - **Daily plan.** Each weekday sets a 30-minute session (grammar and key phrases plus writing or speaking, or reading, listening and dictation) and keeps a study streak.
-- **Grammar with spaced repetition.** 8 iTEP topics, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
+- **Grammar with spaced repetition.** 13 topics covering what the iTEP tests, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
 - **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
-- **Reading and Listening.** Generated B2 passages and mini lectures with questions; listening uses the device's text to speech. An offline bank works without the backend.
+- **Reading and Listening.** Every exam part: short and long conversations with two voices, lectures, and 250 and 450-word passages. Wrong answers explain the strategy for that kind of question. An offline bank works without the backend.
 - **Study guide.** The home screen ranks the three things worth studying next, based on your own results.
+- **Keys to raise your score.** Strategies for each section, plus a check of every written or spoken answer (length, clear opinion, reasons, examples, connectors, variety, closing). It tracks which keys and question types you miss most and puts them first.
 - **Free grading with the Claude chat.** Copy your answer with grading instructions, paste it into claude.ai and bring the result back. No API key or backend needed.
 - **My mistakes.** Corrections from your own writing and speaking become exercises: fix the exact part you got wrong, with spaced repetition.
 - **Key phrases and dictation.** Type the connectors and structures an essay needs, and write down what you hear with word-by-word feedback.
-- **Mock exam.** All five Academic-Plus sections with their real time limits. It saves after each section, so you can continue later.
+- **Mock exam.** All five Academic-Plus sections with the parts, question counts and time limits of the 2019 iTEP guide, including the audio-only prompt of Speaking Part 2. It ends with advice for your weakest sections and saves after each section, so you can continue later.
 - **Backup.** Export your progress to a file and import it on another device.
 - **Progress.** Accuracy per grammar topic, writing and speaking levels against the B2 line, and a 14-day activity grid. Levels and results are stored only on the device, so each user sees only their own.
 
@@ -49,7 +50,7 @@ The grading engine is swappable. With an `ANTHROPIC_API_KEY` the backend uses Cl
 | `GET /api/health` | Status and active engine (`claude` or `rubric`) |
 | `POST /api/grade` | `{ kind: 'writing' \| 'speaking', part: 1 \| 2, prompt, text }` → level, CEFR, corrections, tips |
 | `POST /api/generate/grammar` | `{ topics, count }` → new validated questions (AI only) |
-| `POST /api/generate/passage` | `{ mode: 'read' \| 'listen' }` → passage with questions (AI only) |
+| `POST /api/generate/passage` | `{ mode: 'read' \| 'listen', part: 1 \| 2 \| 3 }` → passage with questions (AI only) |
 
 ## Getting started
 

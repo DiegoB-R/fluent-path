@@ -1,4 +1,5 @@
 // Banco de gramática estilo iTEP: lecciones cortas en español y preguntas de completar (c) o encontrar el error (e).
+import { EXAM_ITEMS, EXAM_LESSONS } from '@/src/data/grammarExam';
 import { EXTRA_ERRORS } from '@/src/data/grammarErrors';
 import type { GrammarItem, TopicId } from '@/src/lib/types';
 
@@ -10,11 +11,17 @@ export const TOPICS: Record<TopicId, string> = {
   "t5": "Pronombres relativos",
   "t6": "Voz pasiva y participios",
   "t7": "Conectores de contraste y causa",
-  "t8": "Inversión y estructuras avanzadas"
+  "t8": "Inversión y estructuras avanzadas",
+  "t9": "Preposiciones",
+  "t10": "Artículos y demostrativos",
+  "t11": "Cantidades",
+  "t12": "Pronombres",
+  "t13": "Formas de palabra"
 };
 
 /** Reglas de cada tema. **texto** se muestra en negritas. */
 export const LESSONS: Record<TopicId, string[]> = {
+  ...EXAM_LESSONS,
   "t1": [
     "**Present perfect** (have + participio): algo que empezó antes y sigue, o sin tiempo exacto. Con since (desde un punto) y for (duración).",
     "**Past simple** con tiempo terminado: yesterday, last week, in 2020. Nunca \"I have seen it yesterday\".",
@@ -40,7 +47,8 @@ export const LESSONS: Record<TopicId, string[]> = {
     "Plurales: a number of + plural, both.",
     "Either…or / neither…nor: el verbo concuerda con el sujeto más cercano.",
     "Busca el sustantivo núcleo: en the results of the study el núcleo es results (were).",
-    "Materias y noticias son singulares: mathematics is, the news is."
+    "Materias y noticias son singulares: mathematics is, the news is.",
+    "**has / was** con singular, **have / were** con plural: the children **have** been, there **were** problems. El iTEP lo pregunta mucho."
   ],
   "t5": [
     "**who** personas, **which** cosas, **whose** posesión, **where** lugares, **when** tiempos.",
@@ -52,6 +60,7 @@ export const LESSONS: Record<TopicId, string[]> = {
     "Pasiva = be + participio. El tiempo lo marca be: is made, was made, will be made, is being made, has been made.",
     "Participios irregulares: written, chosen, built, given, taken, done.",
     "Participio al inicio con sentido pasivo: Founded in 1998, the company…",
+    "Después de un modal o de to va be: must **be** signed, has to **be** shared. Con have va been: have **been** given.",
     "Causativo: have/get something done (have my car repaired)."
   ],
   "t7": [
@@ -68,6 +77,8 @@ export const LESSONS: Record<TopicId, string[]> = {
     "Would rather + otra persona + pasado: I’d rather you didn’t tell."
   ]
 };
+
+export const TOPIC_IDS = Object.keys(TOPICS) as TopicId[];
 
 export const BANK: GrammarItem[] = [
  ...EXTRA_ERRORS,
@@ -729,5 +740,6 @@ export const BANK: GrammarItem[] = [
   "a": 1,
   "e": "Would rather + otra persona + pasado.",
   "id": "b47"
- }
+ },
+ ...EXAM_ITEMS,
 ] as GrammarItem[];

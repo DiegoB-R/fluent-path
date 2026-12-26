@@ -1,14 +1,25 @@
 import { TOPICS } from '@/src/data/grammar';
+import { SKILL_KEYS } from '@/src/data/keys';
 import { addDays } from '@/src/lib/dates';
 import { B2_LEVEL, cefr, recentAverage } from '@/src/lib/levels';
 import { pickCards } from '@/src/lib/recall';
 import { accuracy, weakestTopics } from '@/src/lib/srs';
-import type { Progress } from '@/src/lib/types';
+import type { Progress, SkillId } from '@/src/lib/types';
 
 export type Advice = { title: string; why: string; href: string };
 
 const EXAM_EVERY = 14;
 const STALE_AFTER = 7;
+
+/** Claves que más fallas: al menos 3 intentos y menos de 75% de aciertos, de la más baja a la más alta. */
+export function weakKeys(p: Progress): { id: SkillId; pct: number }[] {
+  return (Object.keys(SKILL_KEYS) as SkillId[])
+    .flatMap((id) => {
+      const t = p.skills[id];
+      return t && t.n >= 3 && t.c / t.n < 0.75 ? [{ id, pct: t.c / t.n }] : [];
+    })
+    .sort((a, b) => a.pct - b.pct);
+}
 
 /** Las 3 cosas que más conviene estudiar ahora, de la más urgente a la menos, según los resultados. */
 export function studyAdvice(p: Progress, today: string): Advice[] {
@@ -30,6 +41,9 @@ export function studyAdvice(p: Progress, today: string): Advice[] {
   ].sort((a, b) => (a.avg ?? -1) - (b.avg ?? -1))[0];
   if (open.avg == null) out.push({ title: `Practica ${open.name}`, why: 'Todavía no tienes ninguna calificación.', href: open.href });
   else if (open.avg < B2_LEVEL) out.push({ title: `Sube tu ${open.name}`, why: `Vas en ${open.avg.toFixed(1)} (${cefr(open.avg)}). El B2 empieza en ${B2_LEVEL}.`, href: open.href });
+
+  const key = weakKeys(p)[0];
+  if (key) out.push({ title: `Tu clave más débil: ${SKILL_KEYS[key.id].title}`, why: `La logras ${Math.round(key.pct * 100)}% de las veces. Mira cómo mejorarla.`, href: '/keys' });
 
   const topic = weakestTopics(p)[0];
   const acc = accuracy(p, topic);

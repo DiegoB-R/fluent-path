@@ -69,9 +69,8 @@ export default function Today() {
         );
       })}
 
-      {advice.length > 0 && (
-        <Card>
-          <Heading>Tu guía: lo que más te conviene</Heading>
+      <Card>
+          <Heading>{advice.length ? 'Tu guía: lo que más te conviene' : 'Vas al día'}</Heading>
           {advice.map((a, i) => (
             <Pressable
               key={a.title}
@@ -84,8 +83,8 @@ export default function Today() {
               <Note>{a.why}</Note>
             </Pressable>
           ))}
+          <Button label="Claves para subir tu score" ghost onPress={() => router.push('/keys')} style={{ marginTop: 10 }} />
         </Card>
-      )}
 
       <Heading style={{ marginTop: 18 }}>También puedes</Heading>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

@@ -43,3 +43,21 @@ test('convierte las preguntas de encontrar el error y descarta las inválidas', 
 test('una lectura sin preguntas válidas es un error', async () => {
   await assert.rejects(generatePassageWithClaude({ mode: 'read' }, fake({ title: 'T', text: 'x', qs: [] })), /incompleto/);
 });
+
+const question = (k) => ({ k, q: 'Q?', o: ['a', 'b', 'c', 'd'], a: 0, e: 'x' });
+
+test('cada parte pide su formato y rechaza un audio incompleto', async () => {
+  const talk = { title: 'T', text: 'W: Hi.\nM: Hello.', qs: [question('main')] };
+  const f = fake(talk);
+  assert.equal((await generatePassageWithClaude({ mode: 'listen', part: 1 }, f)).qs[0].k, 'main');
+  assert.match(f.calls[0][0].messages[0].content, /exactly 1 multiple-choice question /);
+  await assert.rejects(generatePassageWithClaude({ mode: 'listen', part: 2 }, fake(talk)), /incompleto/, 'faltan preguntas');
+  await assert.rejects(generatePassageWithClaude({ mode: 'listen', part: 1 }, fake({ ...talk, text: 'Hi. Hello.' })), /incompleto/, 'no se sabe quién habla');
+});
+
+test('los criterios son los mismos en el servidor y en el chat', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const block = (s) => s.replace(/\r\n/g, '\n').match(/const CRITERIA = \{[\s\S]*?\n\};/)[0];
+  const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
+  assert.equal(block(await read('../src/levels.js')), block(await read('../../mobile/src/lib/claudeChat.ts')));
+});

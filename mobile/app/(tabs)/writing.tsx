@@ -10,8 +10,8 @@ export default function Writing() {
         prompts: WRITING_PROMPTS,
         partLabels: ['Part 1 · nota', 'Part 2 · ensayo'],
         hints: [
-          'Nota corta de 50 a 75 palabras en 5 minutos. Responde todo lo que pide la consigna.',
-          'Ensayo de opinión de 175 a 225 palabras en 20 minutos. Estructura: postura, dos razones con ejemplo y conclusión.',
+          'Nota o carta de 50 a 100 palabras en 5 minutos. Responde todo lo que pide la consigna.',
+          'Ensayo de opinión de 175 a 250 palabras en 20 minutos. Apunta a más de 200. Estructura: postura, dos razones con ejemplo y conclusión.',
         ],
         times: [[300], [1200]],
         inputHint: 'El corrector del teclado está apagado, como en el examen.',

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TOPIC_IDS } from '../src/data/grammar.ts';
 import { EMPTY_PROGRESS, recordGrade, replaceGrade } from '../src/lib/activity.ts';
 import { chatPrompt, parseChatReply, taskId } from '../src/lib/claudeChat.ts';
 import { studyAdvice } from '../src/lib/guide.ts';
@@ -43,7 +44,7 @@ test('la guía empieza por el simulacro y luego sigue los resultados', () => {
     mistakes: [{ id: 'm:1', before: '', original: 'go', after: '', correction: 'goes', why: '' }],
     writing: [{ d: today, lv: 3.8 }],
     speaking: [{ d: today, lv: 2.2 }],
-    topics: Object.fromEntries(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'].map((t) => [t, { c: t === 't5' ? 2 : 9, n: 10 }])),
+    topics: Object.fromEntries(TOPIC_IDS.map((t) => [t, { c: t === 't5' ? 2 : 9, n: 10 }])),
   };
   assert.deepEqual(studyAdvice(p, today).map((a) => a.href), ['/recall?deck=err', '/speaking', '/lesson/t5']);
   assert.ok(studyAdvice(p, '2027-01-03').some((a) => a.href === '/mock'), 'a las 2 semanas toca repetir');
@@ -56,7 +57,7 @@ test('la guía no inventa pendientes cuando todo va bien', () => {
     writing: [{ d: today, lv: 4 }],
     speaking: [{ d: today, lv: 4 }],
     practice: [{ d: today, m: 'read', c: 4, n: 4 }, { d: today, m: 'listen', c: 4, n: 4 }],
-    topics: Object.fromEntries(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'].map((t) => [t, { c: 9, n: 10 }])),
+    topics: Object.fromEntries(TOPIC_IDS.map((t) => [t, { c: 9, n: 10 }])),
   };
   assert.deepEqual(studyAdvice(p, today), []);
 });

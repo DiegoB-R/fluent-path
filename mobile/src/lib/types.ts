@@ -1,4 +1,4 @@
-export type TopicId = 't1' | 't2' | 't3' | 't4' | 't5' | 't6' | 't7' | 't8';
+export type TopicId = 't1' | 't2' | 't3' | 't4' | 't5' | 't6' | 't7' | 't8' | 't9' | 't10' | 't11' | 't12' | 't13';
 
 /** Pregunta de completar la oración: una opción correcta entre cuatro. */
 export type CompletionItem = { id: string; t: TopicId; k: 'c'; q: string; o: string[]; a: number; e: string };
@@ -8,8 +8,17 @@ export type GrammarItem = CompletionItem | ErrorItem;
 
 export const optionsOf = (item: GrammarItem): string[] => (item.k === 'e' ? item.p : item.o);
 
-export type MCQuestion = { q: string; o: string[]; a: number; e: string };
-export type Passage = { id: string; mode: 'read' | 'listen'; title: string; text: string; qs: MCQuestion[] };
+/** Tipos de pregunta de Reading y Listening en el iTEP. */
+export const QUESTION_KINDS = ['main', 'detail', 'connect', 'infer', 'purpose', 'vocab', 'sequence'] as const;
+export type QuestionKind = (typeof QUESTION_KINDS)[number];
+export type MCQuestion = { k?: QuestionKind; q: string; o: string[]; a: number; e: string };
+/** part: en Listening 1 = conversación corta, 2 = conversación larga, 3 = clase. En Reading 1 = 250 palabras, 2 = 450. */
+export type Passage = { id: string; mode: 'read' | 'listen'; part: 1 | 2 | 3; title: string; text: string; qs: MCQuestion[] };
+
+/** Claves que la app revisa en tus respuestas de Writing y Speaking. */
+export const RESPONSE_KEYS = ['length', 'opinion', 'reason', 'example', 'linkers', 'variety', 'closing'] as const;
+export type ResponseKey = (typeof RESPONSE_KEYS)[number];
+export type SkillId = QuestionKind | ResponseKey;
 
 export type ReviewCard = { id: string; box: number; due: string };
 export type LevelEntry = { d: string; lv: number };
@@ -53,6 +62,8 @@ export type Progress = {
   cards: ReviewCard[];
   mistakes: Mistake[];
   dictation: { d: string; pct: number }[];
+  /** Aciertos por tipo de pregunta y por clave de respuesta: de aquí salen los consejos. */
+  skills: Partial<Record<SkillId, Tally>>;
   /** Simulacro en curso: sección que sigue y resultados hasta ahora. */
   exam: { i: number; scores: ExamScores } | null;
   exams: ExamResult[];

@@ -15,6 +15,7 @@ export const EMPTY_PROGRESS: Progress = {
   cards: [],
   mistakes: [],
   dictation: [],
+  skills: {},
   exam: null,
   exams: [],
 };

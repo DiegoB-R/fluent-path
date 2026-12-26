@@ -1,11 +1,13 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { KeyList } from '@/src/components/Keys';
 import { GrammarSection, OpenSection, PassageSection } from '@/src/components/ExamSections';
 import { Bar, Body, Button, Card, Heading, Note, Row, Screen, Title } from '@/src/components/ui';
 import { confirmDestructive } from '@/src/lib/confirm';
 import { dayKey } from '@/src/lib/dates';
-import { completeStep, EXAM } from '@/src/lib/exam';
+import { completeStep, EXAM, weakSections, type ExamStep } from '@/src/lib/exam';
 import { B2_LEVEL, cefr } from '@/src/lib/levels';
 import { useProgress } from '@/src/lib/progress';
 import type { ExamResult, ExamScores } from '@/src/lib/types';
@@ -31,6 +33,35 @@ function ExamCard({ exam, latest }: { exam: ExamResult; latest: boolean }) {
       {EXAM.map((s) => (
         <ScoreRow key={s.key} title={s.title} score={exam.scores[s.key]} />
       ))}
+    </Card>
+  );
+}
+
+const PRACTICE = {
+  grammar: '/drill?mode=mix',
+  listening: '/practice/listen',
+  reading: '/practice/read',
+  w1: '/writing',
+  w2: '/writing',
+  s1: '/speaking',
+  s2: '/speaking',
+} as const satisfies Record<ExamStep, string>;
+
+/** Las 3 secciones más lejos de la meta, con sus claves y dónde practicarlas. */
+function ExamAdvice({ exam }: { exam: ExamResult }) {
+  const weak = weakSections(exam).slice(0, 3);
+  return (
+    <Card highlight>
+      <Heading>Cómo subir tu score</Heading>
+      {weak.length ? <Note>Empieza por aquí: son tus secciones más lejos de la meta (75% o B2).</Note> : <Body>Llegaste a la meta en todas las secciones calificadas. Repite el simulacro en 2 semanas para confirmarlo.</Body>}
+      {weak.map((key) => (
+        <View key={key} style={{ marginTop: 12 }}>
+          <Body style={{ fontWeight: '700' }}>{EXAM.find((s) => s.key === key)!.title}</Body>
+          <KeyList step={key} max={3} />
+          <Button label="Practicar esta sección" ghost onPress={() => router.push(PRACTICE[key])} style={{ marginTop: 4 }} />
+        </View>
+      ))}
+      <Button label="Ver todas las claves" onPress={() => router.push('/keys')} style={{ marginTop: 14 }} />
     </Card>
   );
 }
@@ -77,6 +108,7 @@ export default function Mock() {
           <Button label={progress.exams.length ? 'Hacer otro simulacro' : 'Empezar simulacro'} onPress={begin} />
         </Row>
       )}
+      {!run && progress.exams.length > 0 && <ExamAdvice exam={progress.exams[progress.exams.length - 1]} />}
       {progress.exams.length > 0 && <Heading style={{ marginTop: 20 }}>Tus resultados</Heading>}
       {[...progress.exams]
         .reverse()
@@ -84,7 +116,7 @@ export default function Mock() {
         .map((exam, i) => (
           <ExamCard key={i} exam={exam} latest={i === 0} />
         ))}
-      <Note>Es una estimación para practicar. El simulacro tiene menos preguntas de Reading y Listening que el examen real.</Note>
+      <Note>Es una estimación para practicar, no un resultado oficial. Tiene las mismas partes, preguntas y tiempos que describe la guía de iTEP de 2019.</Note>
     </Screen>
   );
 }

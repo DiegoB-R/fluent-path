@@ -43,6 +43,7 @@ function RootNav() {
         <Stack.Screen name="baseline" options={{ title: 'Punto de partida' }} />
         <Stack.Screen name="recall" options={{ title: 'Práctica' }} />
         <Stack.Screen name="dictation" options={{ title: 'Dictado' }} />
+        <Stack.Screen name="keys" options={{ title: 'Claves' }} />
         <Stack.Screen name="mock" options={{ title: 'Simulacro' }} />
         <Stack.Screen name="drill" options={{ title: 'Práctica' }} />
         <Stack.Screen name="practice/[mode]" options={{ title: 'Práctica' }} />

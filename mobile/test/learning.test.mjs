@@ -79,11 +79,11 @@ test('el dictado marca solo las palabras que faltaron', () => {
   assert.ok(compareWords('I am here', 'I am not over here').pct < 1, 'las palabras de más también bajan');
 });
 
-test('el simulacro trae 25 preguntas distintas de los 8 temas', () => {
+test('Grammar trae 13 de completar y luego 12 de encontrar el error, de los 13 temas', () => {
   const items = examGrammar();
   assert.equal(new Set(items.map((x) => x.id)).size, 25);
-  assert.equal(new Set(items.map((x) => x.t)).size, 8);
-  assert.ok(items.filter((x) => x.k === 'e').length >= 8);
+  assert.equal(new Set(items.map((x) => x.t)).size, 13);
+  assert.equal(items.map((x) => x.k).join(''), 'c'.repeat(13) + 'e'.repeat(12));
 });
 
 test('el simulacro avanza por secciones, ignora entregas repetidas y se archiva al final', () => {
@@ -101,14 +101,14 @@ test('un respaldo recupera todo el progreso', () => {
   let p = recordAnswer(EMPTY_PROGRESS, BANK[0], false, today);
   p = recordGrade(p, 'writing', { level: 3, summary: '', errors: [], tips: [], engine: 'rubric' }, today);
   p = addMistakes(p, toMistakes('He go home.', [{ original: 'go', correction: 'goes', why: 'x' }]));
-  p = { ...p, generated: BANK.slice(0, 40), cards: scheduleCard([], 'p1', true, today), baseline: { d: today, levels: { Grammar: 'A2' } }, dictation: [{ d: today, pct: 0.5 }], practice: [{ d: today, m: 'read', c: 1, n: 4 }], exam: { i: 3, scores: { grammar: { c: 1, n: 25 } } }, exams: [{ d: today, scores: { w1: null, s1: 3.5 } }] };
+  p = { ...p, generated: BANK.slice(0, 40), cards: scheduleCard([], 'p1', true, today), baseline: { d: today, levels: { Grammar: 'A2' } }, dictation: [{ d: today, pct: 0.5 }], skills: { main: { c: 1, n: 2 }, closing: { c: 0, n: 1 } }, practice: [{ d: today, m: 'read', c: 1, n: 4 }], exam: { i: 3, scores: { grammar: { c: 1, n: 25 } } }, exams: [{ d: today, scores: { w1: null, s1: 3.5 } }] };
   assert.deepEqual(parseBackup(serializeBackup(p, today)), { date: today, progress: p });
 });
 
 test('un respaldo viejo, ajeno o dañado no rompe la app', () => {
   const wrap = (progress) => JSON.stringify({ app: 'fluent-path', version: 1, date: today, progress });
   assert.deepEqual(parseBackup(wrap({ streak: 4 })).progress, { ...EMPTY_PROGRESS, streak: 4 });
-  for (const bad of ['', '{}', '[]', 'null', '{"app":"otra","progress":{}}', wrap({ review: null }), wrap({ exams: [{ d: today }] }), wrap({ exam: { i: 9, scores: {} } }), wrap({ generated: [{ id: 'x' }] })])
+  for (const bad of ['', '{}', '[]', 'null', '{"app":"otra","progress":{}}', wrap({ review: null }), wrap({ exams: [{ d: today }] }), wrap({ exam: { i: 9, scores: {} } }), wrap({ generated: [{ id: 'x' }] }), wrap({ skills: { otra: { c: 1, n: 1 } } }), wrap({ topics: { t14: { c: 1, n: 1 } } })])
     assert.throws(() => parseBackup(bad), /respaldo/);
 });
 

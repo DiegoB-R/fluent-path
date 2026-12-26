@@ -70,6 +70,7 @@ export function tipsFor({ kind, part, metrics, errorCount }) {
   const [min, max] = WORD_TARGETS[kind][part];
   const tips = [];
   if (metrics.words < min) tips.push(`Te faltó extensión: apunta a ${min} a ${max} palabras${kind === 'speaking' ? ' y usa todo el tiempo' : ''}.`);
+  else if (kind === 'writing' && part === 2 && metrics.words < 200) tips.push('Cumples el mínimo, pero apunta a 200 a 250 palabras: agrega un ejemplo a tu segunda razón.');
   if (metrics.connectors.length < 3) tips.push('Usa más conectores para unir ideas: however, for example, as a result, in conclusion.');
   if (metrics.complex < 2) tips.push('Agrega estructuras más complejas: una cláusula con which o who, un condicional (if… would) o el present perfect.');
   if (errorCount / Math.max(metrics.words, 1) > 0.05) tips.push('Revisa los verbos antes de terminar: concordancia, tiempos y -ing o infinitivo.');

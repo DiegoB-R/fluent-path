@@ -16,7 +16,7 @@ export default function Grammar() {
   return (
     <Screen>
       <Title>Grammar</Title>
-      <Body muted>Elige un tema: primero la mini lección y luego 9 preguntas. O haz la mezcla, que se enfoca en lo que más fallas.</Body>
+      <Body muted>Elige un tema: primero la mini lección y luego sus preguntas. O haz la mezcla, que se enfoca en lo que más fallas.</Body>
       <Row>
         <Button label="Mezcla de 10" onPress={() => router.push('/drill?mode=mix')} />
         <Button label={`Repaso (${due})`} ghost onPress={() => router.push('/drill?mode=rev')} />
