@@ -17,7 +17,13 @@ export type PracticeEntry = { d: string; m: 'read' | 'listen'; c: number; n: num
 
 export type ActivityKind = 'mix' | 'rev' | 'w' | 's' | 'read' | 'listen';
 
+export const SKILLS = ['Grammar', 'Listening', 'Reading', 'Writing', 'Speaking'] as const;
+export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+/** Niveles de partida que captura cada persona. */
+export type Baseline = { d: string; levels: Partial<Record<(typeof SKILLS)[number], (typeof CEFR_LEVELS)[number]>> };
+
 export type Progress = {
+  baseline: Baseline | null;
   streak: number;
   last: string;
   days: Record<string, ActivityKind[]>;

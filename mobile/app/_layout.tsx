@@ -40,6 +40,7 @@ function RootNav() {
       <Stack screenOptions={{ headerBackTitle: 'Atrás' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="lesson/[topic]" options={{ title: 'Lección' }} />
+        <Stack.Screen name="baseline" options={{ title: 'Punto de partida' }} />
         <Stack.Screen name="drill" options={{ title: 'Práctica' }} />
         <Stack.Screen name="practice/[mode]" options={{ title: 'Práctica' }} />
       </Stack>

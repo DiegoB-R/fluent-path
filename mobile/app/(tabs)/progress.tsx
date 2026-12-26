@@ -76,13 +76,13 @@ export default function ProgressScreen() {
         <PctRow label="Reading" value={practice('read')} />
         <PctRow label="Listening" value={practice('listen')} />
       </Card>
-      <Note>Tu progreso se guarda en este celular.</Note>
+      <Note>Tus niveles y resultados se guardan solo en este dispositivo. Nadie más los ve.</Note>
       <Button
         label="Borrar mi progreso"
         ghost
         style={{ marginTop: 12 }}
         onPress={() =>
-          confirmDestructive('¿Borrar tu progreso?', 'Se borran tu racha, tus resultados y tu repaso. No se puede deshacer.', 'Borrar', reset)
+          confirmDestructive('¿Borrar tu progreso?', 'Se borran tu racha, tu punto de partida, tus resultados y tu repaso. No se puede deshacer.', 'Borrar', reset)
         }
       />
     </Screen>

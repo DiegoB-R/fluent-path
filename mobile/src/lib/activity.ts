@@ -2,6 +2,7 @@ import { addDays, dayKey } from '@/src/lib/dates';
 import type { ActivityKind, GradeResult, Progress } from '@/src/lib/types';
 
 export const EMPTY_PROGRESS: Progress = {
+  baseline: null,
   streak: 0,
   last: '',
   days: {},

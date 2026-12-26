@@ -16,7 +16,7 @@ A mobile English coach that prepares Spanish speakers for the **iTEP Academic-Pl
 - **Grammar with spaced repetition.** 8 iTEP topics, each with a mini lesson in Spanish and two question types from the real exam: sentence completion and error identification. Wrong answers come back after 1, 3, 7 and 14 days until they stick; the daily mix targets the weakest topics.
 - **Writing and Speaking feedback.** Timed tasks with the official iTEP lengths. Answers are graded on the iTEP 0 to 6 scale with corrections, tips and an improved version. Speaking uses the phone keyboard's dictation.
 - **Reading and Listening.** Generated B2 passages and mini lectures with questions; listening uses the device's text to speech. An offline bank works without the backend.
-- **Progress.** Accuracy per grammar topic, writing and speaking levels against the B2 line, and a 14-day activity grid. Everything is stored on the device.
+- **Progress.** Accuracy per grammar topic, writing and speaking levels against the B2 line, and a 14-day activity grid. Levels and results are stored only on the device, so each user sees only their own.
 
 ## Architecture
 

@@ -65,3 +65,8 @@ test('la mezcla trae 10 preguntas sin repetir', () => {
   assert.equal(ids.length, 10);
   assert.equal(new Set(ids).size, 10);
 });
+
+test('una instalación nueva empieza sin niveles ni resultados de nadie', () => {
+  assert.equal(EMPTY_PROGRESS.baseline, null);
+  assert.deepEqual([EMPTY_PROGRESS.writing, EMPTY_PROGRESS.speaking, EMPTY_PROGRESS.practice], [[], [], []]);
+});

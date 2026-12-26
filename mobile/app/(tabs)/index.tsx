@@ -7,7 +7,7 @@ import { liveStreak, planActivities } from '@/src/lib/activity';
 import { dayKey } from '@/src/lib/dates';
 import { useProgress } from '@/src/lib/progress';
 import { accuracy, dueItems, weakestTopics } from '@/src/lib/srs';
-import type { ActivityKind } from '@/src/lib/types';
+import { SKILLS, type ActivityKind } from '@/src/lib/types';
 
 /** Plan semanal: domingo = 0. Grammar casi diario porque es el punto más débil. */
 const PLAN: { title: string; text: string; acts: ActivityKind[] }[] = [
@@ -29,17 +29,10 @@ const ACTS: Record<ActivityKind, { label: string; hint: string; href: Href }> = 
   listen: { label: 'Listening', hint: 'Un audio con preguntas', href: '/practice/listen' },
 };
 
-const BASELINE = [
-  ['Grammar', 'A1'],
-  ['Listening', 'B2'],
-  ['Reading', 'B2'],
-  ['Writing', 'A2'],
-  ['Speaking', 'A2'],
-];
-
 export default function Today() {
   const { progress } = useProgress();
   const c = useTheme();
+  const { baseline } = progress;
   const today = dayKey();
   const plan = PLAN[new Date().getDay()];
   const doneToday = progress.days[today] ?? [];
@@ -88,14 +81,21 @@ export default function Today() {
 
       <Card>
         <Heading>Tu punto de partida</Heading>
-        <Note>Simulacro del 25 de diciembre de 2026</Note>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
-          {BASELINE.map(([n, l]) => (
-            <Pill key={n}>
-              {n}: {l}
-            </Pill>
-          ))}
-        </View>
+        {baseline ? (
+          <>
+            <Note>Actualizado el {baseline.d.split('-').reverse().join('/')}</Note>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
+              {SKILLS.filter((s) => baseline.levels[s]).map((s) => (
+                <Pill key={s}>
+                  {s}: {baseline.levels[s]}
+                </Pill>
+              ))}
+            </View>
+          </>
+        ) : (
+          <Note>¿Ya hiciste un examen o simulacro? Agrega tus niveles. Solo tú los ves.</Note>
+        )}
+        <Button label={baseline ? 'Editar mis niveles' : 'Agregar mis niveles'} ghost onPress={() => router.push('/baseline')} style={{ marginVertical: 8 }} />
         <Note>
           Meta: B2 en todo (3.5 o más). Temas a reforzar:{' '}
           {weak.map((t) => {
