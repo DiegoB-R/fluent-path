@@ -1,0 +1,107 @@
+import { router, type Href } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import { Body, Button, Card, Heading, Note, Pill, Screen, Title, useTheme } from '@/src/components/ui';
+import { TOPICS } from '@/src/data/grammar';
+import { dayKey } from '@/src/lib/dates';
+import { liveStreak, useProgress } from '@/src/lib/progress';
+import { accuracy, dueCards, weakestTopics } from '@/src/lib/srs';
+import type { ActivityKind } from '@/src/lib/types';
+
+/** Plan semanal: domingo = 0. Grammar casi diario porque es el punto más débil. */
+const PLAN: { title: string; text: string; acts: ActivityKind[] }[] = [
+  { title: 'Repaso', text: 'Repasa tus errores de la semana.', acts: ['rev'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'w'] },
+  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 's'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un ensayo.', acts: ['mix', 'w'] },
+  { title: 'Grammar + Speaking', text: 'Gramática y una respuesta hablada.', acts: ['mix', 's'] },
+  { title: 'Grammar + Writing', text: 'Gramática y un texto corto.', acts: ['mix', 'w'] },
+  { title: 'Reading + Listening', text: 'Mantén tus secciones fuertes.', acts: ['read', 'listen'] },
+];
+
+const ACTS: Record<ActivityKind, { label: string; hint: string; href: Href }> = {
+  mix: { label: 'Mezcla de Grammar', hint: '10 preguntas en tus temas más débiles', href: '/drill?mode=mix' },
+  rev: { label: 'Repaso', hint: 'Tus errores pendientes', href: '/drill?mode=rev' },
+  w: { label: 'Writing', hint: 'Escribe y recibe correcciones', href: '/writing' },
+  s: { label: 'Speaking', hint: 'Habla con cronómetro', href: '/speaking' },
+  read: { label: 'Reading', hint: 'Un texto con preguntas', href: '/practice/read' },
+  listen: { label: 'Listening', hint: 'Un audio con preguntas', href: '/practice/listen' },
+};
+
+const BASELINE = [
+  ['Grammar', 'A1'],
+  ['Listening', 'B2'],
+  ['Reading', 'B2'],
+  ['Writing', 'A2'],
+  ['Speaking', 'A2'],
+];
+
+export default function Today() {
+  const { progress } = useProgress();
+  const c = useTheme();
+  const today = dayKey();
+  const plan = PLAN[new Date().getDay()];
+  const doneToday = progress.days[today] ?? [];
+  const due = dueCards(progress, today).length;
+  const weak = weakestTopics(progress).slice(0, 2);
+  const streak = liveStreak(progress, today);
+  const others = (Object.keys(ACTS) as ActivityKind[]).filter((k) => !plan.acts.includes(k));
+
+  return (
+    <Screen>
+      <Note>
+        Racha: {streak} {streak === 1 ? 'día' : 'días'}
+      </Note>
+      <Title>Hoy toca: {plan.title}</Title>
+      <Body muted>{plan.text} Unos 25 minutos.</Body>
+
+      {plan.acts.map((k) => {
+        const done = doneToday.includes(k);
+        return (
+          <Card key={k} highlight={!done}>
+            <Heading>
+              {done ? '✓ ' : ''}
+              {ACTS[k].label}
+            </Heading>
+            <Note>{ACTS[k].hint}</Note>
+            <Button label={done ? 'Hacer otra vez' : 'Empezar'} ghost={done} onPress={() => router.push(ACTS[k].href)} style={{ marginTop: 10 }} />
+          </Card>
+        );
+      })}
+
+      <Heading style={{ marginTop: 18 }}>También puedes</Heading>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {others.map((k) => (
+          <Pressable
+            key={k}
+            accessibilityRole="button"
+            onPress={() => router.push(ACTS[k].href)}
+            style={{ flexBasis: '47%', flexGrow: 1, borderWidth: 1.5, borderColor: c.line, borderRadius: 12, padding: 14, minHeight: 84 }}>
+            <Body style={{ fontWeight: '700' }}>{ACTS[k].label}</Body>
+            <Note>{k === 'rev' ? `${due} pendientes` : ACTS[k].hint}</Note>
+          </Pressable>
+        ))}
+      </View>
+
+      <Card>
+        <Heading>Tu punto de partida</Heading>
+        <Note>Simulacro del 25 de diciembre de 2026</Note>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
+          {BASELINE.map(([n, l]) => (
+            <Pill key={n}>
+              {n}: {l}
+            </Pill>
+          ))}
+        </View>
+        <Note>
+          Meta: B2 en todo (3.5 o más). Temas a reforzar:{' '}
+          {weak.map((t) => {
+            const a = accuracy(progress, t);
+            return `${TOPICS[t]} (${a == null ? 'sin practicar' : Math.round(a * 100) + '%'})`;
+          }).join(' y ')}
+          .
+        </Note>
+      </Card>
+    </Screen>
+  );
+}

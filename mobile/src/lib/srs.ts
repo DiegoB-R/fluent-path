@@ -1,0 +1,65 @@
+import { BANK } from '@/src/data/grammar';
+import { addDays } from '@/src/lib/dates';
+import type { GrammarItem, Progress, ReviewCard, TopicId } from '@/src/lib/types';
+
+/** Días de espera de cada caja del repaso espaciado. Al pasar la última caja, la pregunta sale del repaso. */
+export const INTERVALS = [1, 3, 7, 14];
+const MAX_REVIEW = 80;
+
+export function accuracy(p: Progress, t: TopicId): number | null {
+  const x = p.topics[t];
+  return x && x.n ? x.c / x.n : null;
+}
+
+/** Actualiza el repaso después de contestar: un error vuelve a la caja 0, un acierto sube de caja. */
+export function scheduleReview(review: ReviewCard[], id: string, correct: boolean, today: string): ReviewCard[] {
+  const current = review.find((r) => r.id === id);
+  if (!correct) {
+    const reset = { id, box: 0, due: addDays(today, INTERVALS[0]) };
+    const rest = review.filter((r) => r.id !== id);
+    return [...rest, reset].slice(-MAX_REVIEW);
+  }
+  if (!current) return review;
+  const box = current.box + 1;
+  if (box >= INTERVALS.length) return review.filter((r) => r.id !== id);
+  return review.map((r) => (r.id === id ? { id, box, due: addDays(today, INTERVALS[box]) } : r));
+}
+
+export const dueCards = (p: Progress, today: string) => p.review.filter((r) => r.due <= today);
+
+export const allItems = (p: Progress): GrammarItem[] => [...BANK, ...p.generated];
+
+/** Temas ordenados del más débil al más fuerte. Los que no se han practicado cuentan como 30%. */
+export function weakestTopics(p: Progress): TopicId[] {
+  const all: TopicId[] = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
+  return [...all].sort((a, b) => (accuracy(p, a) ?? 0.3) - (accuracy(p, b) ?? 0.3));
+}
+
+const shuffle = <T,>(arr: T[]): T[] => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/** Arma una sesión: 'mix' (temas débiles + repasos), 'rev' (solo repasos) o un tema concreto. */
+export function buildSession(p: Progress, mode: string, today: string): GrammarItem[] {
+  const items = allItems(p);
+  const due = dueCards(p, today)
+    .map((r) => items.find((x) => x.id === r.id))
+    .filter((x): x is GrammarItem => Boolean(x));
+  if (mode === 'rev') return due.slice(0, 10);
+  if (mode === 'mix') {
+    const picked: GrammarItem[] = due.slice(0, 3);
+    weakestTopics(p).forEach((t, i) => {
+      const n = i < 3 ? 3 : 1;
+      shuffle(BANK.filter((x) => x.t === t && !picked.includes(x)))
+        .slice(0, n)
+        .forEach((x) => picked.push(x));
+    });
+    return shuffle(picked.slice(0, 10));
+  }
+  return shuffle(BANK.filter((x) => x.t === mode));
+}
