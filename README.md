@@ -69,6 +69,7 @@ Phone and computer must be on the same Wi-Fi network. `localhost` does not work 
 
 ```bash
 cd backend && npm test        # rubric scoring, LanguageTool mapping, AI output validation
+cd mobile && npm test         # streak, spaced repetition, daily plan, grade history
 cd mobile && npm run typecheck
 ```
 
